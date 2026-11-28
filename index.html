@@ -1,0 +1,1962 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bohrplan">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="color-scheme" content="dark">
+<title>Bohrplan</title>
+<style>
+:root{
+  --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --card3:#3a3a3c; --line:#38383a;
+  --text:#fff; --dim:#8e8e93; --soft:#d1d1d6;
+  --orange:#ff9f0a; --blue:#0a84ff; --green:#30d158; --red:#ff453a;
+  --kopf:calc(54px + env(safe-area-inset-top));
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+input{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
+.laed{padding:calc(env(safe-area-inset-top) + 40px) 20px;color:var(--text);font-size:17px}
+
+/* Kopf: Zurück-Pfeil und Fortschrittspunkte */
+#kopf{position:sticky;top:0;z-index:20;height:var(--kopf);padding:env(safe-area-inset-top) 8px 0;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;background:linear-gradient(#000 78%,rgba(0,0,0,0))}
+#kopf .zurueck{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--orange)}
+#kopf .zurueck:active{background:var(--card)}
+#kopf .zurueck[hidden]{visibility:hidden;display:flex}
+#kopf .punkte{display:flex;gap:9px;justify-content:center;align-items:center}
+#kopf .p{width:9px;height:9px;border-radius:5px;background:#48484a}
+#kopf .p.da{background:var(--orange)}
+#kopf .p.jetzt{width:26px;background:var(--orange)}
+#kopf .schritt{font-size:13px;color:var(--dim);text-align:right;padding-right:8px;font-weight:600}
+#inhalt{padding:2px 16px calc(28px + env(safe-area-inset-bottom))}
+.titel-klein{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--orange);text-transform:uppercase}
+h1{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.sub{font-size:16px;color:var(--dim);margin-top:6px;line-height:1.35}
+.karte{background:var(--card);border-radius:22px;margin-top:14px;padding:16px}
+.karte h2{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.karte h2 .n{width:24px;height:24px;border-radius:50%;background:var(--card3);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:0}
+.karte.blau h2 .n{background:var(--blue)}
+p.text{font-size:15px;line-height:1.4;color:var(--soft)}
+p.klein{font-size:13px;line-height:1.35;color:var(--dim);margin-top:6px}
+
+/* Meine Teile */
+.liste{padding:4px 0 0;overflow:hidden}
+.teilzeile{display:flex;align-items:center;border-top:1px solid var(--line)}
+.teilzeile:first-child{border-top:0}
+.teilknopf{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;min-height:64px}
+.teilknopf:active{background:var(--card2)}
+.teilknopf svg{width:52px;height:34px;flex:none}
+.teilknopf .t{font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teilknopf .s{font-size:13px;color:var(--dim);margin-top:2px}
+.ikon{width:46px;height:56px;display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none}
+.ikon:active{color:#fff}
+.ikon.rot{color:#ff6961}
+.neu{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;border-top:1px solid var(--line);color:var(--orange);font-size:17px;font-weight:700;width:100%}
+.leer{padding:22px 16px;color:var(--dim);font-size:15px;line-height:1.4}
+.weiter-plan{display:block;width:100%;margin-top:14px;background:rgba(10,132,255,.16);border-radius:18px;padding:14px 16px;color:#6cb6ff;font-size:16px;font-weight:700;min-height:56px}
+.weiter-plan span{display:block;font-size:13px;font-weight:500;color:var(--dim);margin-top:2px}
+.hinweis{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,159,10,.14);color:#ffd08a;font-size:14px;font-weight:600;line-height:1.35}
+.hinweis.rot{background:rgba(255,69,58,.16);color:#ff9b94}
+
+/* Kacheln */
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kachel{background:var(--card2);border-radius:16px;padding:14px 8px 12px;text-align:center;min-height:118px;position:relative}
+.kachel.on{outline:2px solid var(--orange)}
+.kachel svg{width:64px;height:44px;display:block;margin:0 auto 8px}
+.kachel b{display:block;font-size:16px;font-weight:700}
+.kachel span{display:block;font-size:13px;color:var(--dim);margin-top:3px}
+.kachel.aus{opacity:.42}
+.kachel.aus .bald{display:inline-block;margin-top:5px;font-size:13px;font-weight:700;color:var(--dim);background:rgba(255,255,255,.08);border-radius:8px;padding:1px 8px}
+.kachel.klein{min-height:92px;padding:10px 6px}
+.kachel.klein svg{width:56px;height:38px;margin-bottom:5px}
+
+/* Zeilen mit Maßfeldern */
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:4px 0;border-top:1px solid var(--line)}
+.zeile:first-of-type{border-top:0}
+.zeile label,.zeile .lab{font-size:16px;color:var(--soft);flex:1;line-height:1.25}
+.feld{min-width:124px;min-height:48px;padding:6px 14px;border-radius:12px;background:var(--card2);display:flex;align-items:baseline;justify-content:flex-end;gap:5px;border:2px solid transparent}
+.feld .wert{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.feld .wert.leer{color:#636366}
+.feld small{font-size:15px;color:var(--dim);font-weight:600}
+.feld.aktiv{border-color:var(--orange)}
+.feld.aktiv .wert::after{content:"";display:inline-block;width:2px;height:22px;background:var(--orange);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(2) infinite}
+.feld.fehl{border-color:var(--red)}
+@keyframes blink{50%{opacity:0}}
+.name{width:62%;min-height:48px;padding:6px 14px;border-radius:12px;background:var(--card2);border:2px solid transparent;font-size:20px;font-weight:700;text-align:right;outline:none}
+.name:focus{border-color:var(--orange)}
+.name.fehl{border-color:var(--red)}
+.fehler{color:var(--red);font-size:14px;font-weight:600;line-height:1.3;padding:0 2px 8px;text-align:right}
+.fehler.links{text-align:left}
+
+/* Schalter */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:12px;padding:3px;gap:2px;margin-top:10px}
+.seg button{min-height:44px;padding:6px 8px;border-radius:10px;font-size:15px;font-weight:600;color:var(--dim);text-align:center;line-height:1.15}
+.seg button.on{background:#636366;color:#fff}
+.seg.gruen button.on{background:var(--green);color:#000}
+.seg.blau button.on{background:var(--blue);color:#fff}
+.seg button:disabled,.seg button.aus{opacity:.38}
+.seg.zwei{margin-top:0}
+.frage{font-size:16px;color:var(--soft);line-height:1.3;margin-top:4px}
+
+/* Wunsch */
+.vorschau{position:sticky;top:var(--kopf);z-index:10;background:var(--card);border-radius:18px;padding:6px;margin-top:8px;box-shadow:0 8px 14px -8px #000}
+.vorschau svg{display:block;width:100%;height:auto;border-radius:12px;background:#232326}
+.satz-k{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin:14px 0 8px}
+.satz{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.satz .feld{background:var(--blue);min-width:112px}
+.satz .feld.fehl{border-color:var(--red)}
+.satz .feld small{color:rgba(255,255,255,.8)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;background:rgba(10,132,255,.2);color:#6cb6ff;font-size:15px;font-weight:700;display:flex;align-items:center}
+.chip.on{background:var(--blue);color:#fff}
+.chip.aus{opacity:.38}
+.schnell{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;margin-top:10px;border-radius:12px;background:rgba(10,132,255,.2);color:#6cb6ff;font-size:16px;font-weight:700}
+.schnell.on{background:var(--blue);color:#fff}
+.plus{display:flex;align-items:center;min-height:48px;color:var(--orange);font-size:16px;font-weight:700;padding:0 2px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:48px;height:48px;border-radius:12px;background:var(--card2);font-size:26px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center}
+.stepper button:disabled{opacity:.35}
+.stepper b{min-width:36px;text-align:center;font-size:24px}
+
+/* Absichern */
+.haken{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 6px;width:100%;border-top:1px solid var(--line);font-size:18px;font-weight:600}
+.haken:first-child{border-top:0}
+.haken i{width:34px;height:34px;border-radius:50%;border:2.5px solid #636366;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:transparent;font-size:19px}
+.haken.on i{background:var(--green);border-color:var(--green);color:#000}
+.tipp{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,159,10,.14);color:#ffd08a;font-size:15px;font-weight:600;line-height:1.35}
+.diff{font-size:14px;color:var(--dim);margin-top:6px}
+
+/* Knöpfe */
+.gross{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:16px;font-size:18px;font-weight:700;margin-top:16px;padding:0 16px;text-align:center}
+.gross.orange{background:var(--orange);color:#000}
+.gross.gruen{background:var(--green);color:#000}
+.gross.blau{background:var(--blue);color:#fff}
+.gross.grau{background:var(--card2);color:#fff}
+.gross:disabled{background:var(--card2);color:#636366}
+.gross:active:not(:disabled){filter:brightness(.88)}
+.sperrgrund{font-size:14px;color:var(--dim);margin-top:8px;text-align:center}
+
+/* Bohren */
+.wandkarte{padding:6px;margin-top:10px}
+.wandkarte svg{display:block;width:100%;height:auto;border-radius:14px;background:#232326}
+.lab-h{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lab-h em{font-style:normal;color:var(--orange)}
+.gross-zahlen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.zz .num{font-size:clamp(44px,16vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.zz .num.m{font-size:clamp(34px,12vw,52px)}
+.zz .num.l{font-size:clamp(26px,9vw,40px)}
+.zz .num small{font-size:20px;font-weight:600;color:var(--dim);margin-left:3px;letter-spacing:0}
+.zz .von{font-size:15px;font-weight:700;color:var(--orange);margin-top:6px;line-height:1.25}
+.zz .umg{display:inline-block;margin-top:5px;font-size:13px;font-weight:700;color:#6cb6ff;background:rgba(10,132,255,.18);border-radius:8px;padding:2px 8px}
+.rel{margin-top:12px}
+.rel .num{font-size:clamp(40px,14vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.rel .num small{font-size:20px;font-weight:600;color:var(--dim);margin:0 6px 0 3px;letter-spacing:0}
+.rel .wort{font-size:clamp(22px,7vw,30px);font-weight:800;color:var(--orange);letter-spacing:-.01em}
+.mit{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700;background:rgba(48,209,88,.18);color:var(--green);border-radius:10px;padding:5px 12px}
+.probe{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card2);font-size:15px;color:var(--soft);line-height:1.4}
+.probe b{color:#fff}
+.probe .umg{display:block;color:#6cb6ff;font-size:13px;font-weight:600;margin-top:3px}
+.umschalt{margin-top:12px}
+.umschalt .seg{margin-top:6px}
+.kontrollzeile{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line);font-size:16px}
+.kontrollzeile:first-of-type{border-top:0}
+.kontrollzeile .art{font-size:13px;color:var(--dim);font-weight:600;flex:1}
+.kontrollzeile b{font-size:22px}
+
+/* Zifferntasten */
+#tasten{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(28,28,30,.97);border-top:1px solid #3a3a3c;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:none;max-width:560px;margin:0 auto;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#tasten.offen{display:block}
+#tasten .kz{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 6px 7px;font-size:14px;color:var(--dim);font-weight:600}
+#tasten .kz b{color:#fff;font-size:20px}
+#tasten .raster{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,50px);gap:7px}
+#tasten .t{background:#4a4a4c;border-radius:11px;font-size:25px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center}
+#tasten .t:active{background:#6a6a6c}
+#tasten .fertig{grid-column:4;grid-row:2/5;background:var(--orange);color:#000;font-size:18px;font-weight:800}
+#tasten .fertig:active{filter:brightness(.88);background:var(--orange)}
+#tasten .loesch{grid-column:4;grid-row:1}
+#tasten .null{grid-column:2/4}
+
+.link{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;color:var(--dim);font-size:15px;font-weight:600;text-align:center}
+.link:active{color:#fff}
+.bestaetigt{margin-top:14px;padding:14px;border-radius:14px;background:rgba(48,209,88,.16);color:var(--green);font-size:17px;font-weight:700;text-align:center}
+.best-zeile{padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.best-zeile:first-child{border-top:0}
+.best-zeile .s{font-size:13px;color:var(--dim);margin-top:3px}
+.wand.kunde{background:#1f1f22}
+/* Rückfrage */
+#blatt{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#blatt.offen{display:flex}
+#blatt .box{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+#blatt h3{font-size:20px;font-weight:800}
+#blatt p{font-size:15px;color:var(--soft);margin-top:6px;line-height:1.4}
+
+.fehlerzeile{position:fixed;top:env(safe-area-inset-top);left:0;right:0;z-index:90;background:#ff453a;color:#fff;font-size:14px;font-weight:700;padding:8px 14px;text-align:center}
+svg text{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}
+</style>
+</head>
+<body>
+<div id="app"><p class="laed">Bohrplan lädt …</p></div>
+
+<script id="speicher">
+// Bohrplan Web-Fassung: Speichern im Gerät (localStorage) statt in iCloud. Reine Funktionen, jeder Zugriff in try/catch.
+// Schlüssel: bohrplan.teile, bohrplan.plan, bohrplan.bestaetigungen. Wert: {"fassung":2,"inhalt":{...}} (inhalt = dieselbe Datei wie bei Scriptable).
+// Nicht lesbar: das Original wird nie überschrieben, neue Daten gehen in <Schlüssel>.ersatz. Kaputter Inhalt: Rohtext als <Schlüssel>.kaputt gesichert.
+var BPSpeicher = (function () {
+  "use strict";
+  var FASSUNG = 2;
+  var NAMEN = ["teile", "plan", "bestaetigungen"];
+  var gueltig = {
+    teile: function (d) { return !!d && typeof d === "object" && d.version === 1 && Array.isArray(d.teile); },
+    plan: function (d) { return !!d && typeof d === "object" && d.version === 1 && "plan" in d; },
+    bestaetigungen: function (d) { return !!d && typeof d === "object" && d.version === 1 && Array.isArray(d.eintraege); }
+  };
+  function schluessel(name) { return "bohrplan." + name; }
+
+  // zugriff: Funktion, die den Speicher liefert (kann werfen, z. B. wenn der Browser ihn sperrt)
+  function erzeuge(zugriff) {
+    var ersatz = { teile: false, plan: false, bestaetigungen: false };
+    function speicher() { return zugriff(); }
+
+    // Liefert { da, unlesbar, roh }
+    function lesen(key) {
+      var st;
+      try { st = speicher(); if (!st) throw new Error("kein Speicher"); } catch (e) { return { da: false, unlesbar: true, roh: null }; }
+      try {
+        var roh = st.getItem(key);
+        if (roh === null || roh === undefined) return { da: false, unlesbar: false, roh: null };
+        return { da: true, unlesbar: false, roh: String(roh) };
+      } catch (e) { return { da: false, unlesbar: true, roh: null }; }
+    }
+    function auspacken(name, roh) {
+      var j; try { j = JSON.parse(roh); } catch (e) { return null; }
+      if (j && typeof j === "object" && typeof j.fassung === "number" && "inhalt" in j) j = j.inhalt;   // verpackt
+      return gueltig[name](j) ? j : null;                                                                 // sonst: schon die Datei selbst, oder kaputt
+    }
+    // Liest eine Datei. Rückgabe { daten, fehler, defekt }
+    function lade(name) {
+      var key = schluessel(name);
+      var r = lesen(key);
+      if (r.unlesbar) {
+        ersatz[name] = true;
+        var e = lesen(key + ".ersatz");
+        return { daten: e.da ? auspacken(name, e.roh) : null, fehler: true, defekt: false };
+      }
+      if (!r.da) return { daten: null, fehler: false, defekt: false };
+      var d = auspacken(name, r.roh);
+      if (d) return { daten: d, fehler: false, defekt: false };
+      try { speicher().setItem(key + ".kaputt", r.roh); } catch (e) { /* Sicherung darf nie stören */ }
+      return { daten: null, fehler: false, defekt: true };
+    }
+    // Startdaten für die Seite (dieselbe Form wie bei Scriptable)
+    function start() {
+      var t = lade("teile"), p = lade("plan"), b = lade("bestaetigungen");
+      return { teile: t.daten, plan: p.daten, ladeFehler: t.fehler, teileDefekt: t.defekt, bestaetigungen: b.daten, bestFehler: b.fehler, bestDefekt: b.defekt };
+    }
+    // Eine Speichermeldung. Wirft, wenn der Browser das Schreiben verweigert (voll, gesperrt). Unzulässiges wird verworfen (true).
+    function speichere(name, inhalt) {
+      if (NAMEN.indexOf(name) < 0 || !gueltig[name](inhalt)) return true;
+      var text = JSON.stringify({ fassung: FASSUNG, inhalt: inhalt });
+      var st = speicher();
+      if (!st) throw new Error("kein Speicher");
+      st.setItem(schluessel(name) + (ersatz[name] ? ".ersatz" : ""), text);
+      return true;
+    }
+    return { start: start, lade: lade, speichere: speichere, ersatz: ersatz };
+  }
+  // Dauerhaften Speicher beantragen (Safari kann ihn sonst bei Platzmangel räumen). Ergebnis egal, nie ein Fehler.
+  function beantrage(nav) {
+    try { if (nav && nav.storage && typeof nav.storage.persist === "function") { var p = nav.storage.persist(); if (p && p.catch) p.catch(function () {}); return true; } } catch (e) { /* nichts */ }
+    return false;
+  }
+  return { FASSUNG: FASSUNG, NAMEN: NAMEN, schluessel: schluessel, gueltig: gueltig, erzeuge: erzeuge, beantrage: beantrage };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = BPSpeicher;
+</script>
+<script id="fang">
+// Bohrplan Web-Fassung: Brücke zur Seite, Speichern in localStorage, Fehlerfänger. Steht VOR allem anderen (ersetzt in der Web-Fassung den Scriptable-Fang).
+// Dieselben Namen wie bei Scriptable (bpMeld, bpSpuelen, bpWartend, bpSaves, bpOffenSeit ...), damit die Oberfläche unverändert bleibt.
+var BP_SPEICHER = BPSpeicher.erzeuge(function () { return window.localStorage; });
+var BP_INIT = BP_SPEICHER.start();
+(function () {
+  window.bpInApp = false;
+  window.bpWeb = true;
+  window.bpSaves = [];                              // nur lesend: alle Speicher-Meldungen (Prüfstand)
+  var offen = {};                                   // typ -> { inhalt, zeit, fehler }: noch nicht im Speicher
+  var wartend = {}, wTimer = null;                  // gebündelt: erst 1 s nach der letzten Änderung schreiben
+  function warnung() {
+    try {
+      var schlecht = Object.keys(offen).some(function (t) { return offen[t].fehler; });
+      var z = document.getElementById("speicherwarnung");
+      if (schlecht) {
+        if (!z) { z = document.createElement("div"); z.id = "speicherwarnung"; z.className = "fehlerzeile"; z.style.top = "calc(env(safe-area-inset-top) + 34px)"; document.body.appendChild(z); }
+        z.textContent = "Nicht gespeichert. Bitte Claude Bescheid geben.";
+      } else if (z) z.remove();
+    } catch (e) { /* nichts */ }
+  }
+  function schreibe(typ) {
+    var o = offen[typ]; if (!o) return;
+    try { BP_SPEICHER.speichere(typ, o.inhalt); delete offen[typ]; }
+    catch (e) { o.fehler = true; }
+    warnung();
+  }
+  function einreihen(typ, inhalt) {
+    // jüngere Fassung derselben Datei ersetzt die ältere
+    offen[typ] = { inhalt: inhalt, zeit: Date.now(), fehler: false };
+    schreibe(typ);
+  }
+  // sofort schreiben, was noch gebündelt wartet (Schrittwechsel, Hintergrund, Schließen)
+  function spuelen() {
+    if (wTimer) { clearTimeout(wTimer); wTimer = null; }
+    Object.keys(wartend).forEach(function (typ) { var i = wartend[typ]; delete wartend[typ]; einreihen(typ, i); });
+  }
+  function meld(typ, inhalt, verzoegert) {
+    window.bpSaves.push({ typ: typ, inhalt: inhalt, verzoegert: !!verzoegert });
+    if (verzoegert) {
+      wartend[typ] = inhalt;
+      if (wTimer) clearTimeout(wTimer);
+      wTimer = setTimeout(spuelen, 1000);
+      return;
+    }
+    delete wartend[typ];
+    einreihen(typ, inhalt);
+  }
+  window.bpMeld = meld;
+  window.bpSpuelen = spuelen;
+  window.bpWartend = function () { return Object.keys(wartend); };
+  window.bpOffen = function () { return Object.keys(offen); };   // noch nicht geschrieben (Speicher voll oder gesperrt)
+  document.addEventListener("visibilitychange", function () { if (document.hidden) spuelen(); else Object.keys(offen).forEach(schreibe); });
+  window.addEventListener("pagehide", spuelen);
+  window.addEventListener("beforeunload", spuelen);
+  window.bpLog = function () { /* in der Web-Fassung gibt es kein Protokoll */ };
+  window.bpHolen = function () { return ""; };      // nur für Aufrufer aus der Scriptable-Zeit: es gibt nichts abzuholen
+  window.bpFertig = function () { return true; };
+  window.bpOffenSeit = function () { var a = 0, j = Date.now(); Object.keys(offen).forEach(function (t) { if (j - offen[t].zeit > a) a = j - offen[t].zeit; }); return a; };
+  // was nicht geschrieben werden konnte, immer wieder versuchen
+  setInterval(function () { Object.keys(offen).forEach(schreibe); }, 1000);
+  function fehlerzeile(text) {
+    try {
+      var e = document.getElementById("fehlerzeile");
+      if (!e) { e = document.createElement("div"); e.id = "fehlerzeile"; e.className = "fehlerzeile"; document.body.appendChild(e); }
+      e.textContent = text;
+    } catch (x) { /* nichts */ }
+  }
+  window.bpFehlerzeile = fehlerzeile;
+  window.onerror = function (msg, src, zeile) { fehlerzeile("Fehler in der Seite: " + String(msg).slice(0, 150) + " (Zeile " + zeile + ")"); return false; };
+  window.addEventListener("unhandledrejection", function (e) { fehlerzeile("Fehler in der Seite: " + String(e && e.reason && e.reason.message ? e.reason.message : e.reason).slice(0, 150)); });
+  // dauerhaften Speicher beantragen und die Offline-Hülle (Service Worker) anmelden: beides darf nie stören
+  BPSpeicher.beantrage(navigator);
+  try {
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener("load", function () { try { navigator.serviceWorker.register("sw.js").catch(function () { /* ohne Offline-Hülle läuft die App trotzdem */ }); } catch (e) { /* nichts */ } });
+    }
+  } catch (e) { /* nichts */ }
+})();
+</script>
+<script id="logik">
+// Bohrplan: Rechenkern. Reine Funktionen, kein Zugriff auf Seite oder Scriptable.
+// Alle Maße sind GANZE Zehntel-Millimeter (1 cm = 100 Einheiten). Angezeigt wird in cm.
+var BP = (function () {
+  "use strict";
+
+  // ---------- Einstellungen (vom Bauagenten gewählt, von Marvin noch nicht bestätigt) ----------
+  var DECKEN_TIPP_CM = 30;      // Oberkante näher als so viele cm an der Decke: Deckentipp
+  var MAX_EINHEITEN = 999999;   // 9999,99 cm
+  var MAX_NAME = 40;
+  var MAX_NOTIZ = 40;
+  var MAX_SCHRAUBEN = 12;       // auch: Bolzen, Konsolen
+  var MAX_REIHE = 12;
+  var MAX_KONSOLENLOECHER = 6;
+  var MAX_BESTAETIGUNGEN = 200;
+  var ARTEN = ["loecher", "schiene", "aufhaenger", "halterplatte", "traeger", "reihe"];
+  var MUSTER_LISTE = ["zwei_oben", "vier_ecken", "mitte_oben", "frei"];
+
+  // ---------- Zahlen: eingeben, lesen, anzeigen ----------
+  // Text -> Einheiten. Komma oder Punkt, mehr als zwei Nachkommastellen werden gerundet (ab 5 auf). Leer/ungültig: null.
+  function parse(s) {
+    if (s === null || s === undefined) return null;
+    s = String(s).replace(/\s+/g, "");
+    var m = /^(-)?(\d*)(?:[.,](\d*))?$/.exec(s);
+    if (!m || (m[2] === "" && (m[3] === undefined || m[3] === ""))) return null;
+    var ganz = m[2] === "" ? 0 : parseInt(m[2], 10);
+    var f3 = ((m[3] || "") + "000").slice(0, 3);
+    var einheiten = ganz * 100 + Math.floor((parseInt(f3, 10) + 5) / 10);
+    if (einheiten > MAX_EINHEITEN * 10) return null;
+    return m[1] ? -einheiten : einheiten;
+  }
+  // Einheiten -> Text in cm, höchstens so viele Nachkommastellen wie nötig, Komma: 11000 -> "110", 11050 -> "110,5"
+  function fmt(e) {
+    if (e === null || e === undefined || !isFinite(e)) return "";
+    e = Math.round(e);
+    var neg = e < 0; if (neg) e = -e;
+    var g = Math.floor(e / 100), r = e % 100;
+    var t = String(g);
+    if (r) t += "," + (r < 10 ? "0" + r : String(r)).replace(/0$/, "");
+    return (neg && e !== 0 ? "-" : "") + t;
+  }
+  // Eine Taste auf dem eigenen Ziffernblock: "0".."9", ",", "del". Liefert den neuen Eingabetext.
+  function taste(buf, k) {
+    buf = buf || "";
+    if (k === "del") return buf.slice(0, -1);
+    if (k === ",") { if (buf.indexOf(",") >= 0) return buf; return (buf === "" ? "0" : buf) + ","; }
+    if (!/^\d$/.test(k)) return buf;
+    var i = buf.indexOf(",");
+    if (i >= 0) { return buf.length - i - 1 >= 2 ? buf : buf + k; }
+    if (buf === "0") return k;
+    if (buf.length >= 4) return buf;
+    return buf + k;
+  }
+
+  // ---------- Teile ----------
+  var zaehler = 0;
+  function neueId() { zaehler++; return "t" + Date.now().toString(36) + zaehler; }
+  function muster0(t) { t.muster = null; t.abstand = null; t.links = null; t.oben = null; t.rand = null; t.unten = null; t.frei = []; return t; }
+  function neuesTeil(art) {
+    var t = { id: neueId(), name: "", art: art, b: null, h: null };
+    if (art === "schiene") { t.linie = null; t.laenge = null; t.mittig = true; t.randL = null; t.anzahl = 2; t.erste = null; }
+    else if (art === "aufhaenger") { t.sicht = "vorn"; t.muster = null; t.abstand = null; t.links = null; t.linie = null; }
+    else if (art === "halterplatte") { t.sicht = "vorn"; t.pb = null; t.ph = null; t.pOben = null; t.pMittig = true; t.pRandL = null; muster0(t); }
+    else if (art === "traeger") { t.sicht = "vorn"; t.variante = null; t.anzahl = 2; t.erste = null; t.linie = null; t.lochAnz = 2; t.lochOben = null; t.lochAbstand = null; }
+    else if (art === "reihe") { t.basis = null; t.anzahl = 2; t.abstand = null; }
+    else { t.sicht = "vorn"; muster0(t); }
+    return t;
+  }
+  // Neue Reihe aus einem fertigen Teil (jede Befestigungsart außer Reihe)
+  function neueReihe(basis, name) {
+    var t = neuesTeil("reihe");
+    t.basis = JSON.parse(JSON.stringify(basis));
+    t.name = name === undefined ? ("Reihe " + (basis.name || "")).trim().slice(0, MAX_NAME) : name;
+    return t;
+  }
+  function istZahl(v) { return typeof v === "number" && isFinite(v) && Math.floor(v) === v; }
+  function zahlOderNull(v) { return istZahl(v) && Math.abs(v) <= MAX_EINHEITEN * 10 ? v : null; }
+  function zahlIn(v, lo, hi, vorgabe) { return istZahl(v) && v >= lo && v <= hi ? v : vorgabe; }
+  function sauberMuster(t, r) {
+    t.muster = MUSTER_LISTE.indexOf(r.muster) >= 0 ? r.muster : null;
+    t.abstand = zahlOderNull(r.abstand); t.links = zahlOderNull(r.links); t.oben = zahlOderNull(r.oben); t.rand = zahlOderNull(r.rand); t.unten = zahlOderNull(r.unten);
+    t.frei = Array.isArray(r.frei) ? r.frei.slice(0, 40).map(function (p) { return p && typeof p === "object" ? { x: zahlOderNull(p.x), y: zahlOderNull(p.y) } : { x: null, y: null }; }) : [];
+  }
+  // Aus beliebigem Inhalt (z. B. teile.json) ein gültiges Teil machen oder null
+  function sauberTeil(r, imInneren) {
+    if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+    if (ARTEN.indexOf(r.art) < 0) return null;
+    if (r.art === "reihe" && imInneren) return null;
+    var t = neuesTeil(r.art);
+    if (typeof r.id === "string" && r.id && r.id.length < 60) t.id = r.id;
+    t.name = typeof r.name === "string" ? r.name.replace(/[\r\n]+/g, " ").slice(0, MAX_NAME) : "";
+    t.b = zahlOderNull(r.b); t.h = zahlOderNull(r.h);
+    if (r.art === "schiene") {
+      t.linie = zahlOderNull(r.linie); t.laenge = zahlOderNull(r.laenge); t.randL = zahlOderNull(r.randL); t.erste = zahlOderNull(r.erste);
+      t.mittig = r.mittig !== false;
+      t.anzahl = zahlIn(r.anzahl, 1, MAX_SCHRAUBEN, 2);
+    } else if (r.art === "aufhaenger") {
+      t.sicht = r.sicht === "hinten" ? "hinten" : "vorn";
+      t.muster = r.muster === "mittig" || r.muster === "zwei" ? r.muster : null;
+      t.abstand = zahlOderNull(r.abstand); t.links = zahlOderNull(r.links); t.linie = zahlOderNull(r.linie);
+    } else if (r.art === "halterplatte") {
+      t.sicht = r.sicht === "hinten" ? "hinten" : "vorn";
+      t.pb = zahlOderNull(r.pb); t.ph = zahlOderNull(r.ph); t.pOben = zahlOderNull(r.pOben); t.pRandL = zahlOderNull(r.pRandL); t.pMittig = r.pMittig !== false;
+      sauberMuster(t, r);
+    } else if (r.art === "traeger") {
+      t.sicht = r.sicht === "hinten" ? "hinten" : "vorn";
+      t.variante = r.variante === "bolzen" || r.variante === "konsolen" ? r.variante : null;
+      t.anzahl = zahlIn(r.anzahl, 1, MAX_SCHRAUBEN, 2);
+      t.erste = zahlOderNull(r.erste); t.linie = zahlOderNull(r.linie);
+      t.lochAnz = zahlIn(r.lochAnz, 1, MAX_KONSOLENLOECHER, 2); t.lochOben = zahlOderNull(r.lochOben); t.lochAbstand = zahlOderNull(r.lochAbstand);
+    } else if (r.art === "reihe") {
+      t.basis = sauberTeil(r.basis, true);
+      t.anzahl = zahlIn(r.anzahl, 2, MAX_REIHE, 2); t.abstand = zahlOderNull(r.abstand);
+      t.b = null; t.h = null;
+    } else {
+      t.sicht = r.sicht === "hinten" ? "hinten" : "vorn";
+      sauberMuster(t, r);
+    }
+    return t;
+  }
+  // Inhalt von teile.json -> { teile, verworfen, defekt }
+  function bereinigeTeile(raw) {
+    var res = { teile: [], verworfen: 0, defekt: false };
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.teile)) { res.defekt = raw !== null && raw !== undefined; return res; }
+    var ids = {};
+    raw.teile.forEach(function (r) {
+      var t = sauberTeil(r);
+      if (!t || pruefeTeil(t).fehler) { res.verworfen++; return; }
+      if (ids[t.id]) t.id = neueId();
+      ids[t.id] = 1; res.teile.push(t);
+    });
+    return res;
+  }
+  function teileDatei(liste) { return { version: 1, teile: liste.map(function (t) { return JSON.parse(JSON.stringify(t)); }) }; }
+
+  // ---------- Maße des Ganzen (das, worauf sich der Wunsch des Kunden bezieht) ----------
+  // Teil, Gerät, Brett: b und h des Teils. Reihe: Gesamtbreite und Höhe des Teils darin.
+  function abm(t) {
+    if (t && t.art === "reihe") {
+      var b0 = t.basis ? abm(t.basis) : null;
+      if (!b0 || b0.b === null || b0.h === null || !t.anzahl || t.abstand === null) return { b: null, h: null };
+      return { b: t.anzahl * b0.b + (t.anzahl - 1) * t.abstand, h: b0.h };
+    }
+    return { b: t ? t.b : null, h: t ? t.h : null };
+  }
+  // n Punkte gleichmäßig über die Länge L, der erste "erste" vom Ende; bei einem Punkt in der Mitte
+  function verteile(L, erste, n) {
+    var xs = [];
+    if (n === 1) return [Math.round(L / 2)];
+    for (var i = 0; i < n; i++) xs.push(erste + Math.round(i * (L - 2 * erste) / (n - 1)));
+    return xs;
+  }
+  // Lochmuster (2 oben, 4 Ecken, 1 Mitte oben, frei) auf einer Fläche b x h, gemessen wie eingegeben; fehlt etwas: null
+  function musterPunkte(o, b, h) {
+    var m = o.muster, p;
+    if (m === "zwei_oben") { if (o.abstand === null || o.links === null || o.oben === null) return null; return [{ x: o.links, y: o.oben }, { x: o.links + o.abstand, y: o.oben }]; }
+    if (m === "vier_ecken") { if (o.rand === null || o.oben === null || o.unten === null) return null; return [{ x: o.rand, y: o.oben }, { x: b - o.rand, y: o.oben }, { x: o.rand, y: h - o.unten }, { x: b - o.rand, y: h - o.unten }]; }
+    if (m === "mitte_oben") { if (o.oben === null) return null; return [{ x: Math.round(b / 2), y: o.oben }]; }
+    if (m === "frei") {
+      if (!o.frei.length) return null;
+      p = [];
+      for (var j = 0; j < o.frei.length; j++) { if (o.frei[j].x === null || o.frei[j].y === null) return null; p.push({ x: o.frei[j].x, y: o.frei[j].y }); }
+      return p;
+    }
+    return null;
+  }
+  function plattenX0(t) { return t.pMittig ? Math.round((t.b - t.pb) / 2) : t.pRandL; }
+  // Punkte so, wie sie eingegeben (gemessen) wurden, ohne Spiegelung und ohne Sortierung; null, wenn etwas fehlt
+  function rohPunkte(t) {
+    if (!t || t.b === null || t.h === null) return null;
+    var b = t.b, h = t.h, p = [], i;
+    if (t.art === "schiene") {
+      if (t.linie === null || t.laenge === null || t.erste === null) return null;
+      if (!t.mittig && t.randL === null) return null;
+      var x0 = t.mittig ? Math.round((b - t.laenge) / 2) : t.randL;
+      return verteile(t.laenge, t.erste, t.anzahl).map(function (x) { return { x: x0 + x, y: t.linie }; });
+    }
+    if (t.art === "aufhaenger") {
+      if (t.linie === null) return null;
+      if (t.muster === "mittig") return [{ x: Math.round(b / 2), y: t.linie }];
+      if (t.muster === "zwei") { if (t.abstand === null || t.links === null) return null; return [{ x: t.links, y: t.linie }, { x: t.links + t.abstand, y: t.linie }]; }
+      return null;
+    }
+    if (t.art === "halterplatte") {
+      if (t.pb === null || t.ph === null || t.pOben === null || (!t.pMittig && t.pRandL === null)) return null;
+      var q = musterPunkte(t, t.pb, t.ph); if (!q) return null;
+      var px = plattenX0(t);
+      return q.map(function (z) { return { x: px + z.x, y: t.pOben + z.y }; });
+    }
+    if (t.art === "traeger") {
+      if (t.variante !== "bolzen" && t.variante !== "konsolen") return null;
+      if (t.anzahl >= 2 && t.erste === null) return null;
+      var xs = verteile(b, t.anzahl >= 2 ? t.erste : 0, t.anzahl);
+      if (t.variante === "bolzen") { if (t.linie === null) return null; return xs.map(function (x) { return { x: x, y: t.linie }; }); }
+      if (t.lochOben === null || (t.lochAnz >= 2 && t.lochAbstand === null)) return null;
+      xs.forEach(function (x) { for (i = 0; i < t.lochAnz; i++) p.push({ x: x, y: h + t.lochOben + i * (t.lochAbstand || 0) }); });
+      return p;
+    }
+    return musterPunkte(t, b, h);
+  }
+  function spiegelt(t) { return t.art !== "schiene" && t.art !== "reihe" && t.sicht === "hinten"; }
+  function sortiere(p) { return p.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; }); }
+  function nummeriere(p, ti) { return p.map(function (q, i) { return { x: q.x, y: q.y, ti: ti, li: i }; }); }
+
+  // Löcher des Teils in der Ansicht VON VORN: Liste { x, y, ti (Teil in der Reihe), li (Nummer im Teil) },
+  // oben zuerst, links zuerst (bei einer Reihe: Teil für Teil). Fehlt noch eine Angabe: null.
+  function lochPunkte(t) {
+    if (!t) return null;
+    if (t.art === "reihe") {
+      if (!t.basis || t.anzahl < 2 || t.abstand === null) return null;
+      var bp = lochPunkte(t.basis), b0 = abm(t.basis); if (!bp || b0.b === null) return null;
+      var alle = [];
+      for (var i = 0; i < t.anzahl; i++) bp.forEach(function (q) { alle.push({ x: q.x + i * (b0.b + t.abstand), y: q.y, ti: i, li: q.li }); });
+      return alle;
+    }
+    var p = rohPunkte(t); if (!p) return null;
+    if (spiegelt(t)) p = p.map(function (q) { return { x: t.b - q.x, y: q.y }; });
+    return nummeriere(sortiere(p), 0);
+  }
+  // Löcher so, wie der Mensch sie beim Messen sieht (nicht gespiegelt): für die Skizze in der Eingabe
+  function lochPunkteGemessen(t) {
+    if (t.art === "reihe") return lochPunkte(t);
+    var p = rohPunkte(t); if (!p) return null;
+    return nummeriere(sortiere(p), 0);
+  }
+  // Umrisse zum Zeichnen (Teil-Koordinaten von links oben): [{ x, y, w, h, stil: "fest" | "strich" }]
+  // gemessen = true: so wie beim Messen gesehen (Rückseite nicht gespiegelt)
+  function formen(t, gemessen) {
+    if (!t) return [];
+    if (t.art === "reihe") {
+      var f0 = t.basis ? formen(t.basis, false) : [], b0 = abm(t.basis), res = [];
+      if (!t.basis || b0.b === null || t.abstand === null) return [];
+      for (var i = 0; i < t.anzahl; i++) f0.forEach(function (r) { res.push({ x: r.x + i * (b0.b + t.abstand), y: r.y, w: r.w, h: r.h, stil: r.stil }); });
+      return res;
+    }
+    if (t.b === null || t.h === null) return [];
+    var r0 = [{ x: 0, y: 0, w: t.b, h: t.h, stil: "fest" }];
+    if (t.art === "halterplatte" && t.pb !== null && t.ph !== null && t.pOben !== null && (t.pMittig || t.pRandL !== null)) {
+      var x0 = plattenX0(t);
+      if (spiegelt(t) && !gemessen) x0 = t.b - x0 - t.pb;
+      r0 = [{ x: 0, y: 0, w: t.b, h: t.h, stil: "strich" }, { x: x0, y: t.pOben, w: t.pb, h: t.ph, stil: "fest" }];
+    }
+    return r0;
+  }
+
+  // ---------- Prüfung des Teils ----------
+  var M_LEER = "Bitte ein Maß eingeben.", M_NEG = "Das Maß darf nicht negativ sein.", M_NULL = "Das Maß muss größer als 0 sein.";
+  function pruefeTeil(t) {
+    var e = {}, anz = 0;
+    function setze(k, msg, leer) { if (!e[k]) { e[k] = { msg: msg, leer: !!leer }; anz++; } }
+    function mass(k, v, mitNull) {
+      if (v === null || v === undefined) { setze(k, M_LEER, true); return false; }
+      if (v < 0) { setze(k, M_NEG); return false; }
+      if (!mitNull && v === 0) { setze(k, M_NULL); return false; }
+      return true;
+    }
+    function fertig() { return { fehler: anz > 0, fehlerOhneLeer: Object.keys(e).some(function (k) { return !e[k].leer; }), e: e }; }
+    if (!t.name || !t.name.trim()) setze("name", "Bitte einen Namen eingeben.", true);
+    // Lochmuster auf einer Fläche pb x ph (Teil oder Platte); aussen = Text bei zu großem Maß
+    function musterPruefen(pb, ph, okB, okH, aussen) {
+      var m = t.muster;
+      if (!m) { setze("muster", "Bitte ein Lochmuster wählen.", true); return; }
+      if (m === "zwei_oben") {
+        var a = mass("abstand", t.abstand), l = mass("links", t.links, true), o = mass("oben", t.oben, true);
+        if (l && okB && t.links > pb) setze("links", aussen);
+        if (l && a && okB && t.links + t.abstand > pb && !e.links) setze("abstand", "Das zweite Loch liegt außerhalb " + (aussen.indexOf("Platte") >= 0 ? "der Platte." : "des Teils."));
+        if (o && okH && t.oben > ph) setze("oben", aussen);
+      } else if (m === "vier_ecken") {
+        var r = mass("rand", t.rand, true), o2 = mass("oben", t.oben, true), u = mass("unten", t.unten, true);
+        if (r && okB && t.rand * 2 > pb) setze("rand", aussen);
+        if (o2 && okH && t.oben > ph) setze("oben", aussen);
+        if (u && okH && t.unten > ph) setze("unten", aussen);
+        if (o2 && u && okH && t.oben + t.unten > ph && !e.oben && !e.unten) setze("unten", aussen);
+      } else if (m === "mitte_oben") {
+        var o3 = mass("oben", t.oben, true);
+        if (o3 && okH && t.oben > ph) setze("oben", aussen);
+      } else if (m === "frei") {
+        if (!t.frei.length) setze("frei", "Lege mindestens ein Loch an.", true);
+        t.frei.forEach(function (q, i) {
+          var x = mass("frei." + i + ".x", q.x, true), y = mass("frei." + i + ".y", q.y, true);
+          if (x && okB && q.x > pb) setze("frei." + i + ".x", aussen);
+          if (y && okH && q.y > ph) setze("frei." + i + ".y", aussen);
+        });
+      }
+    }
+    if (t.art === "reihe") {
+      var bp = t.basis ? pruefeTeil(t.basis) : null;
+      if (!t.basis || bp.fehler) setze("basis", "Das gewählte Teil ist unvollständig.", !t.basis);
+      if (!(t.anzahl >= 2 && t.anzahl <= MAX_REIHE)) setze("anzahl", "Die Reihe braucht 2 bis " + MAX_REIHE + " Teile.");
+      mass("abstand", t.abstand, true);
+      return fertig();
+    }
+    var okB = mass("b", t.b), okH = mass("h", t.h);
+    var AUSSEN = "Das Loch liegt außerhalb des Teils.";
+    if (t.art === "schiene") {
+      var okL = mass("laenge", t.laenge), okLi = mass("linie", t.linie, true), okE = mass("erste", t.erste, true);
+      if (okB && okL && t.laenge > t.b) setze("laenge", "Die Schiene ist länger als das Teil.");
+      if (okH && okLi && t.linie > t.h) setze("linie", "Die Schraubenlinie liegt außerhalb des Teils.");
+      if (!t.mittig) {
+        if (mass("randL", t.randL, true) && okB && okL && t.randL + t.laenge > t.b && !e.laenge) setze("randL", "Die Schiene ragt rechts über das Teil hinaus.");
+      }
+      if (okL && okE && t.anzahl >= 2 && t.erste * 2 > t.laenge) setze("erste", "Die erste Schraube liegt hinter der Schienenmitte.");
+      if (okL && okE && t.anzahl === 1 && t.erste > t.laenge) setze("erste", "Die erste Schraube liegt außerhalb der Schiene.");
+      if (!(t.anzahl >= 1 && t.anzahl <= MAX_SCHRAUBEN)) setze("anzahl", "Die Zahl der Schrauben muss zwischen 1 und " + MAX_SCHRAUBEN + " liegen.");
+    } else if (t.art === "aufhaenger") {
+      var AP = "Der Aufhängepunkt liegt außerhalb des Teils.";
+      if (t.muster !== "mittig" && t.muster !== "zwei") setze("muster", "Bitte „1 Aufhänger mittig“ oder „2 Aufhänger“ wählen.", true);
+      var okLi2 = mass("linie", t.linie, true);
+      if (okLi2 && okH && t.linie > t.h) setze("linie", AP);
+      if (t.muster === "zwei") {
+        var a2 = mass("abstand", t.abstand), l2 = mass("links", t.links, true);
+        if (l2 && okB && t.links > t.b) setze("links", AP);
+        if (l2 && a2 && okB && t.links + t.abstand > t.b && !e.links) setze("abstand", "Der zweite Aufhängepunkt liegt außerhalb des Teils.");
+      }
+    } else if (t.art === "halterplatte") {
+      var okPB = mass("pb", t.pb), okPH = mass("ph", t.ph), okPO = mass("pOben", t.pOben, true);
+      if (okB && okPB && t.pb > t.b) setze("pb", "Die Platte ist breiter als das Gerät.");
+      if (okH && okPH && t.ph > t.h) setze("ph", "Die Platte ist höher als das Gerät.");
+      if (okH && okPH && okPO && t.pOben + t.ph > t.h && !e.ph) setze("pOben", "Die Platte ragt unten über das Gerät hinaus.");
+      if (!t.pMittig && mass("pRandL", t.pRandL, true) && okB && okPB && t.pRandL + t.pb > t.b && !e.pb) setze("pRandL", "Die Platte ragt rechts über das Gerät hinaus.");
+      musterPruefen(t.pb === null ? 0 : t.pb, t.ph === null ? 0 : t.ph, okPB, okPH, "Das Loch liegt außerhalb der Platte.");
+    } else if (t.art === "traeger") {
+      var wort = t.variante === "konsolen" ? "Konsole" : "Bolzen";
+      if (t.variante !== "bolzen" && t.variante !== "konsolen") setze("variante", "Bitte „Bolzen (unsichtbar)“ oder „Konsolen“ wählen.", true);
+      if (!(t.anzahl >= 1 && t.anzahl <= MAX_SCHRAUBEN)) setze("anzahl", "Die Zahl muss zwischen 1 und " + MAX_SCHRAUBEN + " liegen.");
+      if (t.anzahl >= 2) {
+        var okE2 = mass("erste", t.erste, true);
+        if (okE2 && okB && t.erste > t.b) setze("erste", "Der erste " + wort + " liegt außerhalb des Bretts.");
+        else if (okE2 && okB && t.erste * 2 > t.b) setze("erste", "Der erste " + wort + " liegt hinter der Brettmitte.");
+      }
+      if (t.variante === "bolzen") {
+        var okBl = mass("linie", t.linie, true);
+        if (okBl && okH && t.linie > t.h) setze("linie", "Die Bolzenmitte liegt außerhalb des Bretts.");
+      } else if (t.variante === "konsolen") {
+        mass("lochOben", t.lochOben, true);
+        if (!(t.lochAnz >= 1 && t.lochAnz <= MAX_KONSOLENLOECHER)) setze("lochAnz", "Die Zahl der Löcher muss zwischen 1 und " + MAX_KONSOLENLOECHER + " liegen.");
+        if (t.lochAnz >= 2) mass("lochAbstand", t.lochAbstand);
+      }
+    } else {
+      musterPruefen(t.b === null ? 0 : t.b, t.h === null ? 0 : t.h, okB, okH, AUSSEN);
+    }
+    return fertig();
+  }
+
+  // ---------- Wunsch des Kunden ----------
+  function neuerWunsch() {
+    return { hKante: "unten", hWert: null, hBezug: "boden", sKante: "links", sWert: null, sBezug: "links", mittig: false };
+  }
+  function neueWand() { return { b: null, h: null }; }
+  function sauberWunsch(r) {
+    var w = neuerWunsch(); if (!r || typeof r !== "object") return w;
+    if (["unten", "mitte", "oben"].indexOf(r.hKante) >= 0) w.hKante = r.hKante;
+    if (["boden", "decke"].indexOf(r.hBezug) >= 0) w.hBezug = r.hBezug;
+    if (["links", "mitte", "rechts"].indexOf(r.sKante) >= 0) w.sKante = r.sKante;
+    if (["links", "rechts"].indexOf(r.sBezug) >= 0) w.sBezug = r.sBezug;
+    w.hWert = zahlOderNull(r.hWert); w.sWert = zahlOderNull(r.sWert); w.mittig = r.mittig === true;
+    return w;
+  }
+  function sauberWand(r) { var w = neueWand(); if (r && typeof r === "object") { w.b = zahlOderNull(r.b); w.h = zahlOderNull(r.h); } return w; }
+
+  // Lage des Teils an der Wand, in den GEMESSENEN Bezügen.
+  // u = Abstand von der Seitenwand, die der Kunde nannte (W); v = Abstand vom Boden oder der Decke (V).
+  // uL = u der linken Teilkante, vT = v der Oberkante. (Teil = Teil, Gerät, Brett oder die ganze Reihe)
+  function platz(t, w, wand) {
+    var m = abm(t), b = m.b, h = m.h, uUeber = false;
+    var W = w.sBezug, kante = w.sKante, sw = w.sWert;
+    if (w.mittig) { W = "links"; kante = "mitte"; sw = wand.b === null ? null : Math.round(wand.b / 2); uUeber = true; }
+    var V = w.hBezug, vw = w.hWert;
+    if (sw === null || vw === null || b === null || h === null) return null;
+    var uL;
+    if (kante === "links") uL = sw;
+    else if (kante === "rechts") uL = W === "links" ? sw - b : sw + b;
+    else uL = W === "links" ? sw - Math.round(b / 2) : sw + Math.round(b / 2);
+    var vT;
+    if (w.hKante === "oben") vT = vw;
+    else if (w.hKante === "unten") vT = V === "boden" ? vw + h : vw - h;
+    else vT = V === "boden" ? vw + Math.round(h / 2) : vw - Math.round(h / 2);
+    return { W: W, V: V, uL: uL, vT: vT, uUeber: uUeber };
+  }
+  // Kanten des Teils in den gemessenen Bezügen: u-Bereich (min, max) und v-Bereich (min, max)
+  function umriss(t, p) {
+    var m = abm(t);
+    var uA = p.uL, uB = p.W === "links" ? p.uL + m.b : p.uL - m.b;
+    var vA = p.vT, vB = p.V === "boden" ? p.vT - m.h : p.vT + m.h;
+    return { uMin: Math.min(uA, uB), uMax: Math.max(uA, uB), vMin: Math.min(vA, vB), vMax: Math.max(vA, vB) };
+  }
+
+  function pruefeWunsch(t, w, wand) {
+    var e = {}, anz = 0;
+    function setze(k, msg, leer) { if (!e[k]) { e[k] = { msg: msg, leer: !!leer }; anz++; } }
+    function mass(k, v, mitNull) {
+      if (v === null) { setze(k, M_LEER, true); return false; }
+      if (v < 0) { setze(k, M_NEG); return false; }
+      if (!mitNull && v === 0) { setze(k, M_NULL); return false; }
+      return true;
+    }
+    var okH = mass("hWert", w.hWert, true);
+    var okS = w.mittig ? true : mass("sWert", w.sWert, true);
+    var wb = wand.b !== null, wh = wand.h !== null;
+    var okWB = true;
+    if (wb) okWB = mass("wandB", wand.b);
+    if (wh) mass("wandH", wand.h);
+    if (w.mittig && !wb) setze("wandB", "Für „mittig an der Wand“ brauche ich die Wandbreite.", true);
+    var wbGut = wb && okWB, whGut = wh && wand.h > 0;
+    var m = abm(t);
+    if (m.b !== null && m.h !== null && okH && okS && (!w.mittig || wbGut)) {
+      var p = platz(t, w, wand);
+      if (p) {
+        var u = umriss(t, p);
+        var seitlich = t.art === "reihe" ? "Die Reihe ragt seitlich über die Wand hinaus." : "Das Teil ragt seitlich über die Wand hinaus.";
+        var ks = w.mittig ? "wandB" : "sWert";
+        if (u.uMin < 0) setze(ks, seitlich);
+        else if (wbGut && u.uMax > wand.b) setze(ks, seitlich);
+        if (p.V === "boden") {
+          if (u.vMin < 0) setze("hWert", "Das Teil ragt unter den Boden hinaus.");
+          else if (whGut && u.vMax > wand.h) setze("hWert", "Kante plus Höhe passt nicht in die Wandhöhe.");
+        } else {
+          if (u.vMin < 0) setze("hWert", "Das Teil ragt über die Decke hinaus.");
+          else if (whGut && u.vMax > wand.h) setze("hWert", "Kante plus Höhe passt nicht in die Wandhöhe.");
+        }
+      }
+    }
+    return { fehler: anz > 0, fehlerOhneLeer: Object.keys(e).some(function (k) { return !e[k].leer; }), e: e };
+  }
+
+  // Sperre der Umschalter: gibt es das Wandmaß?
+  function umschalter(wand) {
+    return {
+      seite: wand.b !== null && wand.b > 0,
+      bezug: wand.h !== null && wand.h > 0,
+      seiteGrund: "Zum Umrechnen auf die andere Seite brauche ich die Wandbreite.",
+      bezugGrund: "Zum Umrechnen zwischen Boden und Decke brauche ich die Wandhöhe."
+    };
+  }
+
+  // ---------- Das Ergebnis: Löcher in Bohrreihenfolge ----------
+  // ausrichten: "wasserwaage" | "decke"
+  function berechne(t, w, wand, ausrichten) {
+    if (pruefeTeil(t).fehler || pruefeWunsch(t, w, wand).fehler) return null;
+    var pts = lochPunkte(t); if (!pts || !pts.length) return null;
+    var p = platz(t, w, wand); if (!p) return null;
+    var sgnU = p.W === "links" ? 1 : -1, sgnV = p.V === "boden" ? -1 : 1;
+    var loecher = pts.map(function (q, i) {
+      return { teilNr: i + 1, x: q.x, y: q.y, ti: q.ti, li: q.li, u: p.uL + sgnU * q.x, v: p.vT + sgnV * q.y };
+    });
+    // Start-Loch: am nächsten an den beiden gemessenen Bezugskanten (Abstand zur Ecke aus Seitenwand und Boden/Decke)
+    var start = 0;
+    loecher.forEach(function (l, i) { if (l.u * l.u + l.v * l.v < loecher[start].u * loecher[start].u + loecher[start].v * loecher[start].v) start = i; });
+    var s = loecher[start];
+    var rest = loecher.filter(function (l, i) { return i !== start; });
+    // danach Teil für Teil (bei einer Reihe: das Teil des Start-Lochs zuerst, dann die Nachbarn), innerhalb des Teils nahe zuerst
+    rest.forEach(function (l) { l.abst = Math.pow(l.u - s.u, 2) + Math.pow(l.v - s.v, 2); l.tAbst = Math.abs(l.ti - s.ti); });
+    rest.sort(function (a, b) { return a.tAbst - b.tAbst || (a.tAbst && a.ti !== b.ti ? a.ti - b.ti : 0) || a.abst - b.abst || a.teilNr - b.teilNr; });
+    var reihe = [s].concat(rest);
+    var anderSeite = wand.b !== null && wand.b > 0, anderBezug = wand.h !== null && wand.h > 0;
+    reihe.forEach(function (l, i) {
+      l.nr = i + 1;
+      l.rechts = sgnU * (l.u - s.u);   // positiv: nach rechts (Sicht auf die Wand)
+      l.oben = -sgnV * (l.v - s.v);    // positiv: nach oben
+      l.W = p.W; l.V = p.V;
+      l.uUeber = p.uUeber;
+      l.uAnd = anderSeite ? wand.b - l.u : null;   // Abstand von der ANDEREN Seitenwand
+      l.vAnd = anderBezug ? wand.h - l.v : null;   // Abstand vom ANDEREN Bezug (Decke bzw. Boden)
+      delete l.abst; delete l.tAbst;
+    });
+    return {
+      W: p.W, V: p.V, uUeber: p.uUeber, ausrichten: ausrichten === "decke" ? "decke" : "wasserwaage",
+      loecher: reihe, kontrolle: kontrollMasse(reihe, t.art === "reihe" ? t.anzahl : 0), platz: p,
+      umriss: umriss(t, p), teile: t.art === "reihe" ? t.anzahl : 1
+    };
+  }
+  function kontrollMasse(reihe, teile) {
+    var paare = [];
+    function paar(a, b, art) {
+      var dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
+      paare.push({ a: a.nr, b: b.nr, dx: dx, dy: dy, d: dx === 0 ? dy : dy === 0 ? dx : Math.round(Math.sqrt(dx * dx + dy * dy)), art: art || (dy === 0 ? "waagrecht" : dx === 0 ? "senkrecht" : "schräg") });
+    }
+    function innen(liste) {
+      var n = liste.length;
+      if (n <= 4) { for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) paar(liste[i], liste[j]); }
+      else { for (var k = 1; k < n; k++) paar(liste[0], liste[k]); for (var m = 1; m < n - 1; m++) paar(liste[m], liste[m + 1]); }
+    }
+    if (teile >= 2) {
+      // Reihe: Abstände im ersten Teil, dazu von jedem Teil das erste Loch zum ersten Loch des nächsten
+      innen(reihe.filter(function (l) { return l.ti === 0; }).sort(function (a, b) { return a.li - b.li; }));
+      var ersteL = [];
+      for (var i = 0; i < teile; i++) { var f = reihe.filter(function (l) { return l.ti === i && l.li === 0; })[0]; if (f) ersteL.push(f); }
+      var teilPaare = [];
+      for (var k2 = 0; k2 + 1 < ersteL.length; k2++) { paar(ersteL[k2], ersteL[k2 + 1], "teil"); paare[paare.length - 1].t1 = ersteL[k2].ti + 1; paare[paare.length - 1].t2 = ersteL[k2 + 1].ti + 1; teilPaare.push(paare.pop()); }
+      var rank0 = { waagrecht: 0, senkrecht: 1, "schräg": 2 };
+      paare.sort(function (a, b) { return rank0[a.art] - rank0[b.art] || a.a - b.a || a.b - b.b; });
+      return paare.concat(teilPaare);
+    }
+    innen(reihe);
+    var rank = { waagrecht: 0, senkrecht: 1, "schräg": 2 };
+    paare.sort(function (a, b) { return rank[a.art] - rank[b.art] || a.a - b.a || a.b - b.b; });
+    return paare;
+  }
+
+  // Maß eines Lochs für die Anzeige im Bohrmodus. anz = { seite: "gemessen"|"andere", bezug: "gemessen"|"andere" }
+  // Liefert { u, uBez, uUmgerechnet, v, vBez, vUmgerechnet } (u, v in Einheiten); null, wenn das Wandmaß fehlt
+  function anzeigeMass(l, anz) {
+    anz = anz || {};
+    var r = { u: l.u, uBez: l.W, uUmgerechnet: l.uUeber === true, v: l.v, vBez: l.V, vUmgerechnet: false };
+    if (anz.seite === "andere") { if (l.uAnd === null) return null; r.u = l.uAnd; r.uBez = l.W === "links" ? "rechts" : "links"; r.uUmgerechnet = true; }
+    if (anz.bezug === "andere") { if (l.vAnd === null) return null; r.v = l.vAnd; r.vBez = l.V === "boden" ? "decke" : "boden"; r.vUmgerechnet = true; }
+    return r;
+  }
+  // Maß von der Decke (für "wie die Decke"); null, wenn die Wandhöhe fehlt
+  function vonDecke(l) {
+    if (l.V === "decke") return { v: l.v, umgerechnet: false };
+    return l.vAnd === null ? null : { v: l.vAnd, umgerechnet: true };
+  }
+
+  // ---------- Tipps (immer genau einer) ----------
+  var TIPPS = {
+    kreppband: "Tipp: Löcher mit Kreppband vom Teil abnehmen statt messen.",
+    schiene: "Tipp: Das Maß der Schiene steht in der Anleitung des Herstellers.",
+    erstes: "Tipp: Erst ein Loch bohren, Teil locker dran, ausrichten, dann die anderen anzeichnen.",
+    decke: "Tipp: Nah an der Decke fällt ein schiefer Spalt auf. Miss links und rechts zur Decke.",
+    waage: "Tipp: Wasserwaage einmal umdrehen. Zeigt sie dasselbe?",
+    aufhaenger: "Tipp: Draht in der Mitte straff nach oben ziehen, dann bis zur Oberkante messen.",
+    halterplatte: "Tipp: Halterung am Gerät ansetzen und messen, wie weit die Platte unter der Oberkante sitzt.",
+    traeger: "Tipp: Die Maße der Träger stehen in der Anleitung des Herstellers.",
+    reihe: "Tipp: Erst das Teil am Rand oder in der Ecke setzen, dann die Nachbarn daran ausrichten."
+  };
+  // Abstand der Oberkante des Teils zur Decke, wenn bekannt (Einheiten), sonst null
+  function deckenAbstand(t, w, wand) {
+    var m = abm(t);
+    if (m.b === null || m.h === null || w.hWert === null) return null;
+    var w2 = JSON.parse(JSON.stringify(w)); if (w2.sWert === null) w2.sWert = 0;
+    var p = platz(t, w2, { b: wand.b === null ? 1 : wand.b, h: wand.h }); if (!p) return null;
+    if (p.V === "decke") return p.vT;
+    if (wand.h !== null && wand.h > 0) return wand.h - p.vT;
+    return null;
+  }
+  // Tipp für den Schritt Absichern: Deckentipp zuerst, dann der Tipp der Befestigungsart, sonst Kreppband oder Wasserwaage
+  function tippAbsichern(t, w, wand) {
+    var d = deckenAbstand(t, w, wand);
+    if (d !== null && d >= 0 && d < DECKEN_TIPP_CM * 100) return TIPPS.decke;
+    if (TIPPS[t.art] && t.art !== "loecher") return TIPPS[t.art];
+    var pts = lochPunkte(t);
+    if (pts && pts.length >= 2) return TIPPS.kreppband;
+    return TIPPS.waage;
+  }
+  // Tipp im Bohrmodus: nr = Nummer des Lochs in Bohrreihenfolge (1 = Start-Loch)
+  function tippBohren(nr) { return nr >= 2 ? TIPPS.erstes : null; }
+
+  // ---------- Bestätigungen des Kunden ----------
+  // Leere Datei: { version: 1, eintraege: [] }. Aus beliebigem Inhalt: nur gültige Einträge, neueste zuerst, höchstens 200.
+  function sauberBestaetigung(r) {
+    if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+    var txt = function (v, n) { return typeof v === "string" ? v.replace(/[\r\n]+/g, " ").slice(0, n) : ""; };
+    if (typeof r.datum !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.datum) || typeof r.uhr !== "string" || !/^\d{2}:\d{2}$/.test(r.uhr)) return null;
+    var w = sauberWunsch(r.wunsch), wand = sauberWand(r.wand);
+    return { datum: r.datum, uhr: r.uhr, teil: txt(r.teil, 80), mass: txt(r.mass, 80), art: ARTEN.indexOf(r.art) >= 0 ? r.art : "loecher", wunsch: w, wand: wand, notiz: txt(r.notiz, MAX_NOTIZ) };
+  }
+  function bereinigeBestaetigungen(raw) {
+    var res = { eintraege: [], verworfen: 0, defekt: false };
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.eintraege)) { res.defekt = raw !== null && raw !== undefined; return res; }
+    raw.eintraege.forEach(function (r) { var b = sauberBestaetigung(r); if (b) res.eintraege.push(b); else res.verworfen++; });
+    if (res.eintraege.length > MAX_BESTAETIGUNGEN) res.eintraege = res.eintraege.slice(0, MAX_BESTAETIGUNGEN);
+    return res;
+  }
+  // Neuer Eintrag: jetzt = { datum: "JJJJ-MM-TT", uhr: "HH:MM" } (aus der Uhr der Seite)
+  function neueBestaetigung(t, w, wand, jetzt, notiz) {
+    var m = abm(t);
+    return sauberBestaetigung({ datum: jetzt.datum, uhr: jetzt.uhr, teil: t.name, mass: fmt(m.b) + " × " + fmt(m.h) + " cm", art: t.art, wunsch: w, wand: wand, notiz: notiz || "" });
+  }
+  // Liste mit neuem Eintrag vorn, auf 200 begrenzt (ältere fallen weg)
+  function bestaetigungenDatei(liste, neu) {
+    var alle = neu ? [neu].concat(liste) : liste.slice();
+    return { version: 1, eintraege: alle.slice(0, MAX_BESTAETIGUNGEN) };
+  }
+  function wunschText(w, art) {
+    var kanteH = { unten: "Unterkante", mitte: "Mitte", oben: "Oberkante" }[w.hKante];
+    var h = kanteH + " " + fmt(w.hWert) + " " + (w.hBezug === "boden" ? "vom Boden" : "von der Decke");
+    var s;
+    if (w.mittig) s = "mittig an der Wand";
+    else s = { links: "linke Kante", mitte: "Mitte", rechts: "rechte Kante" }[w.sKante] + (art === "reihe" ? " der Reihe" : "") + " " + fmt(w.sWert) + " " + (w.sBezug === "links" ? "von linker Wand" : "von rechter Wand");
+    return h + ", " + s;
+  }
+
+  return {
+    DECKEN_TIPP_CM: DECKEN_TIPP_CM, TIPPS: TIPPS, MAX_SCHRAUBEN: MAX_SCHRAUBEN, MAX_NAME: MAX_NAME, MAX_NOTIZ: MAX_NOTIZ, MAX_REIHE: MAX_REIHE,
+    MAX_KONSOLENLOECHER: MAX_KONSOLENLOECHER, MAX_BESTAETIGUNGEN: MAX_BESTAETIGUNGEN, ARTEN: ARTEN,
+    parse: parse, fmt: fmt, taste: taste,
+    neuesTeil: neuesTeil, neueReihe: neueReihe, sauberTeil: sauberTeil, bereinigeTeile: bereinigeTeile, teileDatei: teileDatei,
+    abm: abm, verteile: verteile, lochPunkte: lochPunkte, lochPunkteGemessen: lochPunkteGemessen, formen: formen, pruefeTeil: pruefeTeil,
+    neuerWunsch: neuerWunsch, neueWand: neueWand, sauberWunsch: sauberWunsch, sauberWand: sauberWand,
+    platz: platz, umriss: umriss, pruefeWunsch: pruefeWunsch, umschalter: umschalter,
+    berechne: berechne, anzeigeMass: anzeigeMass, vonDecke: vonDecke,
+    deckenAbstand: deckenAbstand, tippAbsichern: tippAbsichern, tippBohren: tippBohren,
+    sauberBestaetigung: sauberBestaetigung, bereinigeBestaetigungen: bereinigeBestaetigungen, neueBestaetigung: neueBestaetigung, bestaetigungenDatei: bestaetigungenDatei, wunschText: wunschText
+  };
+})();
+</script>
+<script id="zeichnen">
+// Bohrplan: Zeichnungen (SVG als Text). Nur Funktionen, die Text liefern; kein Zugriff auf die Seite.
+// Maßschilder ("Pillen") werden so gesetzt, dass sie sich nicht überdecken und nicht aus dem Bild laufen.
+var Z = (function () {
+  "use strict";
+  var C = { orange: "#ff9f0a", blue: "#0a84ff", green: "#30d158", dim: "#8e8e93", line: "#636366", teil: "rgba(255,255,255,.13)", teilRand: "#d1d1d6", wand: "#2a2a2d", grau: "#48484a" };
+  var PH = 20; // Höhe eines Maßschilds
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function n1(x) { return (Math.round(x * 10) / 10).toString(); }
+  function pillBreite(text) { return Math.max(26, Math.round(String(text).length * 7.6 + 16)); }
+
+  // ---------- Maßschilder setzen ----------
+  // labels: [{ text, cx, cy, farbe, schrift }], W, H = Bildgröße. Liefert dieselben Objekte mit x, y, w, h (linke obere Ecke).
+  function schnitt(a, b) { var w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return w > 0 && h > 0 ? w * h : 0; }
+  function platziere(labels, W, H, hindernisse) {
+    var gesetzt = [];
+    (hindernisse || []).forEach(function (r) { gesetzt.push(r); });
+    labels.forEach(function (l) {
+      l.w = pillBreite(l.text); l.h = PH;
+      var cands = [];
+      var dys = [0, -(PH + 3), PH + 3, -2 * (PH + 3), 2 * (PH + 3), -3 * (PH + 3), 3 * (PH + 3)];
+      var dxs = [0, l.w / 2 + 6, -(l.w / 2 + 6), l.w + 10, -(l.w + 10)];
+      dys.forEach(function (dy) { dxs.forEach(function (dx) { cands.push([dx, dy]); }); });
+      var best = null;
+      for (var i = 0; i < cands.length; i++) {
+        var x = Math.min(Math.max(l.cx + cands[i][0] - l.w / 2, 2), Math.max(2, W - l.w - 2));
+        var y = Math.min(Math.max(l.cy + cands[i][1] - l.h / 2, 2), Math.max(2, H - l.h - 2));
+        var r = { x: x, y: y, w: l.w, h: l.h }, ueb = 0;
+        for (var j = 0; j < gesetzt.length; j++) ueb += schnitt(r, gesetzt[j]);
+        var kost = ueb * 100 + Math.abs(x + l.w / 2 - l.cx) + Math.abs(y + l.h / 2 - l.cy) + i * 0.01;
+        if (best === null || kost < best.kost) best = { kost: kost, r: r, ueb: ueb };
+        if (ueb === 0 && Math.abs(cands[i][0]) + Math.abs(cands[i][1]) === 0) break;
+      }
+      if (best.ueb > 0) { // Notlösung: das ganze Bild in 3-Punkte-Schritten absuchen, freien Platz nahe am Wunschort nehmen
+        for (var yy = 2; yy <= H - l.h - 2; yy += 3) for (var xx = 2; xx <= W - l.w - 2; xx += 3) {
+          var r2 = { x: xx, y: yy, w: l.w, h: l.h }, u2 = 0;
+          for (var k = 0; k < gesetzt.length && u2 === 0; k++) u2 += schnitt(r2, gesetzt[k]);
+          if (u2 === 0) { var k2 = Math.abs(xx + l.w / 2 - l.cx) + Math.abs(yy + l.h / 2 - l.cy); if (best.ueb > 0 || k2 < best.k2) best = { kost: k2, k2: k2, r: r2, ueb: 0 }; }
+        }
+      }
+      l.x = best.r.x; l.y = best.r.y; gesetzt.push(best.r);
+    });
+    return labels;
+  }
+  function pillenSvg(labels) {
+    return labels.map(function (l) {
+      return '<g class="pill"><rect x="' + n1(l.x) + '" y="' + n1(l.y) + '" width="' + l.w + '" height="' + l.h + '" rx="10" fill="' + (l.farbe || C.orange) + '"/>' +
+        '<text x="' + n1(l.x + l.w / 2) + '" y="' + n1(l.y + l.h / 2 + 4.3) + '" text-anchor="middle" font-size="' + (l.schrift || 12.5) + '" font-weight="700" fill="' + (l.textfarbe || (l.farbe === C.blue ? "#fff" : "#000")) + '">' + esc(l.text) + '</text></g>';
+    }).join("");
+  }
+  function linie(x1, y1, x2, y2, farbe, w, extra) { return '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke="' + farbe + '" stroke-width="' + (w || 2) + '" stroke-linecap="round"' + (extra || "") + '/>'; }
+  function rechteck(x, y, w, h, stil, extra) {
+    if (stil === "strich") return '<rect class="teil strich" x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(w) + '" height="' + n1(h) + '" rx="3" fill="none" stroke="' + C.teilRand + '" stroke-width="1.4" stroke-dasharray="6 4" opacity=".8"/>';
+    return '<rect class="teil" x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(w) + '" height="' + n1(h) + '" rx="3" fill="' + C.teil + '" stroke="' + C.teilRand + '" stroke-width="1.5"' + (extra || "") + '/>';
+  }
+
+  // ---------- Mini-Zeichnung für die Liste ----------
+  function mini(t) {
+    var m = BP.abm(t), b = m.b || 1, h = m.h || 1;
+    var fo = BP.formen(t, false), p = BP.lochPunkte(t) || [];
+    var hoehe = Math.max(h, p.reduce(function (a, q) { return Math.max(a, q.y); }, 0));
+    var s = Math.min(44 / b, 24 / hoehe), pw = b * s, ph = hoehe * s, x0 = (52 - pw) / 2, y0 = (34 - ph) / 2;
+    var o = '<svg viewBox="0 0 52 34" aria-hidden="true">';
+    fo.forEach(function (r) {
+      if (r.stil === "strich") o += '<rect x="' + n1(x0 + r.x * s) + '" y="' + n1(y0 + r.y * s) + '" width="' + n1(r.w * s) + '" height="' + n1(r.h * s) + '" rx="3" fill="none" stroke="' + C.teilRand + '" stroke-width="1.2" stroke-dasharray="3 2"/>';
+      else o += '<rect x="' + n1(x0 + r.x * s) + '" y="' + n1(y0 + r.y * s) + '" width="' + n1(r.w * s) + '" height="' + n1(r.h * s) + '" rx="' + (t.art === "reihe" ? 1.5 : 3) + '" fill="rgba(255,255,255,.12)" stroke="' + C.teilRand + '" stroke-width="' + (t.art === "reihe" ? 1 : 1.5) + '"/>';
+    });
+    p.forEach(function (q) { o += '<circle cx="' + n1(x0 + q.x * s) + '" cy="' + n1(y0 + q.y * s) + '" r="' + (p.length > 12 ? 1.4 : 2.4) + '" fill="' + C.orange + '"/>'; });
+    if (t.art === "schiene" && t.linie !== null && t.laenge !== null) {
+      var xs = t.mittig ? (t.b - t.laenge) / 2 : (t.randL || 0);
+      o += '<rect x="' + n1(x0 + xs * s) + '" y="' + n1(y0 + t.linie * s - 1.5) + '" width="' + n1(t.laenge * s) + '" height="3" rx="1.5" fill="' + C.orange + '" opacity=".55"/>';
+    }
+    return o + "</svg>";
+  }
+
+  // ---------- Skizze des Teils in der Eingabe ----------
+  // t: Teil, o: { breite (Standard 354), vorn (Ansicht von vorn statt wie gemessen), masse (false: ohne Maßschilder) }
+  function teilSkizze(t, o) {
+    o = o || {};
+    var W = o.breite || 354;
+    var m = BP.abm(t);
+    if (!m.b || !m.h || m.b <= 0 || m.h <= 0) return '<svg class="skizze" viewBox="0 0 ' + W + ' 90" role="img" aria-label="Skizze"><text x="' + W / 2 + '" y="50" text-anchor="middle" font-size="14" fill="' + C.dim + '">Die Skizze erscheint, sobald Breite und Höhe stehen.</text></svg>';
+    var hinten = t.art !== "schiene" && t.art !== "reihe" && t.sicht === "hinten" && !o.vorn;
+    var fo = BP.formen(t, !o.vorn);
+    var p = o.vorn ? BP.lochPunkte(t) : BP.lochPunkteGemessen(t);
+    var yMax = m.h; (p || []).forEach(function (q) { if (q.y > yMax) yMax = q.y; });
+    var reihe = t.art === "reihe";
+    var padL = 36, padR = 36, padT = reihe ? 64 : 46, padB = 44;
+    var s = Math.min((W - padL - padR) / m.b, 150 / yMax), pw = m.b * s, ph = m.h * s;
+    var H = Math.round(padT + yMax * s + padB);
+    var x0 = (W - pw) / 2, y0 = padT;
+    var X = function (e) { return x0 + e * s; }, Y = function (e) { return y0 + e * s; };
+    var out = '', labels = [], hind = [];
+    fo.forEach(function (r) { out += rechteck(X(r.x), Y(r.y), r.w * s, r.h * s, r.stil); });
+    var titel = hinten ? "Rückseite" : (reihe ? "" : (t.name || "Teil").slice(0, 18));
+    if (titel && ph >= 20) out += '<text x="' + n1(x0 + pw / 2) + '" y="' + n1(y0 + ph / 2 + 5) + '" text-anchor="middle" font-size="' + (hinten ? 15 : 14) + '" font-weight="700" fill="' + (hinten ? C.orange : "#fff") + '" opacity="' + (hinten ? ".95" : ".85") + '">' + esc(titel) + '</text>';
+    function hMass(a, b, wert, farbe, zeile) { // waagrecht über dem Teil
+      var yy = y0 - 16 - (zeile || 0) * 20;
+      out += linie(X(a), yy, X(b), yy, farbe || C.orange, 1.6) + linie(X(a), yy - 5, X(a), yy + 5, farbe || C.orange, 1.6) + linie(X(b), yy - 5, X(b), yy + 5, farbe || C.orange, 1.6);
+      labels.push({ text: BP.fmt(wert), cx: (X(a) + X(b)) / 2, cy: yy - 15, farbe: farbe || C.orange });
+    }
+    function vMass(a, b, wert, xx, farbe) { // senkrecht neben dem Teil
+      out += linie(xx, Y(a), xx, Y(b), farbe || C.orange, 1.6) + linie(xx - 5, Y(a), xx + 5, Y(a), farbe || C.orange, 1.6) + linie(xx - 5, Y(b), xx + 5, Y(b), farbe || C.orange, 1.6);
+      labels.push({ text: BP.fmt(wert), cx: xx - 14, cy: (Y(a) + Y(b)) / 2, farbe: farbe || C.orange });
+    }
+    var links = Math.max(12, x0 - 12), rechts = Math.min(W - 12, x0 + pw + 12);
+    if (o.masse !== false && !o.vorn && p && p.length) {
+      var a = t.art;
+      if (a === "schiene") {
+        var x0r = t.mittig ? Math.round((t.b - t.laenge) / 2) : t.randL;
+        if (t.linie !== null) vMass(0, t.linie, t.linie, links);
+        if (x0r > 0 && t.mittig === false) hMass(0, x0r, x0r);
+        if (t.erste !== null && t.laenge !== null) hMass(x0r, x0r + t.erste, t.erste);
+        if (p.length >= 2) hMass(p[0].x, p[1].x, p[1].x - p[0].x, C.green);
+      } else if (a === "loecher") {
+        var mu = t.muster;
+        if (mu === "zwei_oben" && p.length === 2) { hMass(0, p[0].x, p[0].x); hMass(p[0].x, p[1].x, p[1].x - p[0].x, C.green); vMass(0, p[0].y, p[0].y, links); }
+        else if (mu === "vier_ecken" && p.length === 4) { hMass(0, p[0].x, p[0].x); vMass(0, p[0].y, p[0].y, links); vMass(p[2].y, t.h, t.h - p[2].y, rechts); }
+        else if (mu === "mitte_oben" && p.length === 1) { hMass(0, p[0].x, p[0].x); vMass(0, p[0].y, p[0].y, links); }
+      } else if (a === "aufhaenger") {
+        hMass(0, p[0].x, p[0].x); if (p.length === 2) hMass(p[0].x, p[1].x, p[1].x - p[0].x, C.green);
+        vMass(0, p[0].y, p[0].y, links);
+      } else if (a === "halterplatte") {
+        var pl = fo[1];
+        if (pl) { vMass(0, t.pOben, t.pOben, links); if (pl.x > 0) hMass(0, pl.x, pl.x); }
+      } else if (a === "traeger") {
+        hMass(0, p[0].x, p[0].x);
+        if (t.variante === "bolzen") { vMass(0, p[0].y, p[0].y, links); if (p.length >= 2) hMass(p[0].x, p[1].x, p[1].x - p[0].x, C.green); }
+        else { vMass(t.h, p[0].y, t.lochOben, links); var gleich = p.filter(function (q) { return q.x === p[0].x; }); if (t.lochAnz >= 2 && gleich.length >= 2) vMass(gleich[0].y, gleich[1].y, gleich[1].y - gleich[0].y, rechts, C.green); }
+      } else if (a === "reihe") {
+        var b0 = BP.abm(t.basis).b;
+        hMass(0, m.b, m.b); if (t.abstand > 0) hMass(b0, b0 + t.abstand, t.abstand, C.green, 1);
+      }
+    }
+    if (p) {
+      if (t.art === "schiene" && t.laenge !== null) {
+        var xs = t.mittig ? (t.b - t.laenge) / 2 : (t.randL || 0);
+        out += '<line x1="' + n1(X(xs)) + '" y1="' + n1(Y(t.linie || 0)) + '" x2="' + n1(X(xs + t.laenge)) + '" y2="' + n1(Y(t.linie || 0)) + '" stroke="' + C.orange + '" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" opacity=".7"/>';
+      }
+      var klein = p.length > 8;
+      p.forEach(function (q, i) {
+        var cx = Math.min(Math.max(X(q.x), 3), W - 3), cy = Math.min(Math.max(Y(q.y), 3), H - 3);
+        var rr = klein ? 3.4 : 6;
+        out += '<circle class="loch" cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + rr + '" fill="' + (klein ? C.orange : "none") + '" stroke="' + C.orange + '" stroke-width="' + (klein ? 1 : 2.4) + '"/>' + (klein ? "" : '<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="1.6" fill="' + C.orange + '"/>');
+        hind.push({ x: cx - 8, y: cy - 8, w: 16, h: 16 });
+      });
+      if (!klein) p.forEach(function (q, i) { out += '<text x="' + n1(Math.min(X(q.x) + 9, W - 8)) + '" y="' + n1(Math.min(Y(q.y) + 15, H - 2)) + '" font-size="10" font-weight="700" fill="' + C.orange + '">' + (i + 1) + '</text>'; });
+    }
+    platziere(labels, W, H, []);
+    out += pillenSvg(labels);
+    var gr = reihe ? m.b && (t.anzahl + " × " + BP.fmt(BP.abm(t.basis).b) + " cm, zusammen " + BP.fmt(m.b) + " cm breit · " + BP.fmt(m.h) + " cm hoch") : (BP.fmt(m.b) + " cm breit · " + BP.fmt(m.h) + " cm hoch");
+    out += '<text x="' + n1(x0 + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" font-weight="600" fill="' + C.dim + '">' + esc((hinten && ph < 20 ? "Rückseite · " : "") + gr) + '</text>';
+    return '<svg class="skizze" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Skizze des Teils' + (hinten ? ", Rückseite" : "") + '">' + out + '</svg>';
+  }
+
+  // ---------- Wand-Zeichnung ----------
+  // o: { teil, wunsch, wand, W, H (px), modus: "wunsch" | "kunde" | "bohren" | "kontrolle", ergebnis (berechne), aktiv (Index in ergebnis.loecher), erledigt ([bool]) }
+  // "kunde": nur die blauen Wunschmaße, keine Bohrpunkte, kein Orange.
+  function wandSkizze(o) {
+    var t = o.teil, w = o.wunsch, wand = o.wand, W = o.W || 354, H = o.H || 200;
+    var p = BP.platz(t, w, wand);
+    if (!p) return '<svg class="wand" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Wand"><text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" font-size="13" fill="' + C.dim + '">Die Wand erscheint, sobald der Wunsch steht.</text></svg>';
+    var um = BP.umriss(t, p), modus = o.modus || "wunsch", kunde = modus === "kunde";
+    var fx = function (u) { return p.W === "links" ? u : -u; };
+    var fy = function (v) { return p.V === "boden" ? -v : v; };
+    var teilX = p.W === "links" ? [um.uMin, um.uMax] : [-um.uMax, -um.uMin];
+    var teilY = p.V === "boden" ? [-um.vMax, -um.vMin] : [um.vMin, um.vMax];
+    var wb = wand.b !== null && wand.b > 0 ? wand.b : null, wh = wand.h !== null && wand.h > 0 ? wand.h : null;
+    var wallX = wb === null ? null : (p.W === "links" ? [0, wb] : [-wb, 0]);
+    var wallY = wh === null ? null : (p.V === "boden" ? [-wh, 0] : [0, wh]);
+    var sgnU = p.W === "links" ? 1 : -1, sgnV = p.V === "boden" ? -1 : 1;
+    // Ausdehnung auch der Löcher (Konsolen hängen unter dem Brett)
+    var er = o.ergebnis, lochV = [];
+    if (er) er.loecher.forEach(function (l) { lochV.push(fy(l.v)); });
+    function ber(teil, wall, extra) {
+      var lo = Math.min(teil[0], 0), hi = Math.max(teil[1], 0);
+      (extra || []).forEach(function (e) { lo = Math.min(lo, e); hi = Math.max(hi, e); });
+      if (wall) { lo = Math.min(lo, wall[0]); hi = Math.max(hi, wall[1]); }
+      var span = Math.max(hi - lo, 5000), pad = wall ? span * 0.03 : span * 0.14;
+      return [lo - pad, lo + span + pad];
+    }
+    var rx = ber(teilX, wallX), ry = ber(teilY, wallY, lochV);
+    var mx = 10, my = 10;
+    var s = Math.min((W - 2 * mx) / (rx[1] - rx[0]), (H - 2 * my) / (ry[1] - ry[0]));
+    var offX = (W - (rx[1] - rx[0]) * s) / 2 - rx[0] * s, offY = (H - (ry[1] - ry[0]) * s) / 2 - ry[0] * s;
+    var PX = function (x) { return x * s + offX; }, PY = function (y) { return y * s + offY; };
+    var out = '', labels = [], hind = [];
+    // Wand und Bezugskanten
+    if (wallX && wallY) out += '<rect x="' + n1(PX(wallX[0])) + '" y="' + n1(PY(wallY[0])) + '" width="' + n1((wallX[1] - wallX[0]) * s) + '" height="' + n1((wallY[1] - wallY[0]) * s) + '" fill="' + C.wand + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+    else if (wallX) out += '<rect x="' + n1(PX(wallX[0])) + '" y="0" width="' + n1((wallX[1] - wallX[0]) * s) + '" height="' + H + '" fill="' + C.wand + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+    else if (wallY) out += '<rect x="0" y="' + n1(PY(wallY[0])) + '" width="' + W + '" height="' + n1((wallY[1] - wallY[0]) * s) + '" fill="' + C.wand + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+    var xr = PX(0), yr = PY(0);
+    out += '<line x1="' + n1(xr) + '" y1="0" x2="' + n1(xr) + '" y2="' + H + '" stroke="' + C.dim + '" stroke-width="3"/>';
+    out += '<line x1="0" y1="' + n1(yr) + '" x2="' + W + '" y2="' + n1(yr) + '" stroke="' + C.dim + '" stroke-width="3"/>';
+    // Teil(e): Formen (Gerät gestrichelt, Platte fest); im Kundenbild nur die Hüllen (das sieht der Kunde)
+    var tx = PX(teilX[0]), ty = PY(teilY[0]), tw = (teilX[1] - teilX[0]) * s, th = (teilY[1] - teilY[0]) * s;
+    var formen = BP.formen(t, false), m0 = BP.abm(t);
+    if (kunde) {
+      var hu = t.art === "reihe" ? BP.formen(t, false).filter(function (r) { return r.h === BP.abm(t.basis).h && r.w === BP.abm(t.basis).b; }) : [{ x: 0, y: 0, w: m0.b, h: m0.h, stil: "fest" }];
+      if (t.art === "reihe") { var bm = BP.abm(t.basis); hu = []; for (var i = 0; i < t.anzahl; i++) hu.push({ x: i * (bm.b + t.abstand), y: 0, w: bm.b, h: bm.h, stil: "fest" }); }
+      formen = hu;
+    }
+    formen.forEach(function (r) {
+      var u1 = p.uL + sgnU * r.x, u2 = p.uL + sgnU * (r.x + r.w), v1 = p.vT + sgnV * r.y, v2 = p.vT + sgnV * (r.y + r.h);
+      var xa = PX(fx(u1)), xb = PX(fx(u2)), ya = PY(fy(v1)), yb = PY(fy(v2));
+      out += rechteck(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya), r.stil);
+    });
+    if (kunde && t.art !== "reihe" && tw > 70 && th > 22) out += '<text x="' + n1(tx + tw / 2) + '" y="' + n1(ty + th / 2 + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">' + esc((t.name || "").slice(0, 16)) + '</text>';
+    // Kanten-Positionen des Wunsches
+    var vEdge = w.hKante === "mitte" ? (um.vMin + um.vMax) / 2 : (w.hKante === "unten" ? (p.V === "boden" ? um.vMin : um.vMax) : (p.V === "boden" ? um.vMax : um.vMin));
+    var uEdge = w.mittig || w.sKante === "mitte" ? (um.uMin + um.uMax) / 2 : (w.sKante === "links" ? (p.W === "links" ? um.uMin : um.uMax) : (p.W === "links" ? um.uMax : um.uMin));
+    if (modus === "wunsch" || kunde) {
+      var yE = PY(fy(vEdge)), xE = PX(fx(uEdge));
+      var dick = 'stroke="' + C.blue + '" stroke-width="3.2" stroke-linecap="round"';
+      if (w.hKante === "mitte") out += '<line x1="' + n1(tx) + '" y1="' + n1(yE) + '" x2="' + n1(tx + tw) + '" y2="' + n1(yE) + '" ' + dick + ' stroke-dasharray="7 5"/>';
+      else out += '<line x1="' + n1(tx) + '" y1="' + n1(yE) + '" x2="' + n1(tx + tw) + '" y2="' + n1(yE) + '" ' + dick + '/>';
+      if (w.mittig || w.sKante === "mitte") out += '<line x1="' + n1(xE) + '" y1="' + n1(ty) + '" x2="' + n1(xE) + '" y2="' + n1(ty + th) + '" ' + dick + ' stroke-dasharray="7 5"/>';
+      else out += '<line x1="' + n1(xE) + '" y1="' + n1(ty) + '" x2="' + n1(xE) + '" y2="' + n1(ty + th) + '" ' + dick + '/>';
+      var hx = tx + tw * 0.3, sy2 = ty + th * 0.7;
+      out += linie(hx, yE, hx, yr, C.blue, 2) + linie(hx - 5, yr, hx + 5, yr, C.blue, 2);
+      if (w.hWert !== null) labels.push({ text: BP.fmt(w.hWert), cx: hx, cy: (yE + yr) / 2, farbe: C.blue, schrift: kunde ? 14 : 12.5 });
+      if (w.mittig) { labels.push({ text: "mittig", cx: xE, cy: ty - 14, farbe: C.blue, schrift: kunde ? 14 : 12.5 }); }
+      else {
+        out += linie(xE, sy2, xr, sy2, C.blue, 2) + linie(xr, sy2 - 5, xr, sy2 + 5, C.blue, 2);
+        if (w.sWert !== null) labels.push({ text: BP.fmt(w.sWert), cx: (xE + xr) / 2, cy: sy2, farbe: C.blue, schrift: kunde ? 14 : 12.5 });
+      }
+    }
+    // Löcher
+    var lochR = 5;
+    if (er && !kunde) {
+      er.loecher.forEach(function (l, i) {
+        var cx = PX(fx(l.u)), cy = PY(fy(l.v));
+        var erl = o.erledigt && o.erledigt[i], akt = o.aktiv === i;
+        var f = modus === "kontrolle" || erl ? C.green : (akt ? C.orange : "none");
+        var st = modus === "kontrolle" || erl ? C.green : (akt || modus === "wunsch" ? C.orange : C.grau);
+        var rr = akt ? lochR + 2 : (er.loecher.length > 12 ? 3.4 : lochR);
+        if (akt && modus === "bohren") out += '<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + (rr + 5) + '" fill="' + C.orange + '" opacity=".22"/>';
+        out += '<circle class="loch' + (akt ? " aktiv" : "") + (erl ? " fertig" : "") + '" data-nr="' + l.nr + '" cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + rr + '" fill="' + (f === "none" ? "rgba(0,0,0,.35)" : f) + '" stroke="' + st + '" stroke-width="2"/>';
+        hind.push({ x: cx - 8, y: cy - 8, w: 16, h: 16 });
+      });
+      if (modus === "bohren" && o.aktiv !== undefined && er.loecher[o.aktiv]) {
+        var a = er.loecher[o.aktiv], ax = PX(fx(a.u)), ay = PY(fy(a.v));
+        if (o.aktiv > 0) { var st0 = er.loecher[0]; out += '<line x1="' + n1(PX(fx(st0.u))) + '" y1="' + n1(PY(fy(st0.v))) + '" x2="' + n1(ax) + '" y2="' + n1(ay) + '" stroke="' + C.orange + '" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>'; }
+        if (o.aktiv === 0) {
+          out += linie(ax, ay, xr, ay, C.orange, 2) + linie(ax, ay, ax, yr, C.orange, 2);
+          labels.push({ text: BP.fmt(a.u), cx: (ax + xr) / 2, cy: ay, farbe: C.orange }, { text: BP.fmt(a.v), cx: ax, cy: (ay + yr) / 2, farbe: C.orange });
+        }
+      }
+      if (modus === "kontrolle") {
+        er.kontrolle.forEach(function (k) {
+          var l1 = er.loecher[k.a - 1], l2 = er.loecher[k.b - 1];
+          var x1 = PX(fx(l1.u)), y1 = PY(fy(l1.v)), x2 = PX(fx(l2.u)), y2 = PY(fy(l2.v));
+          out += '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke="' + C.green + '" stroke-width="1.6" stroke-dasharray="4 4" opacity=".75"/>';
+        });
+      }
+    }
+    if (modus === "wunsch" && !er) {
+      var pts = BP.lochPunkte(t) || [];
+      pts.forEach(function (q) {
+        var u = p.W === "links" ? p.uL + q.x : p.uL - q.x, v = p.V === "boden" ? p.vT - q.y : p.vT + q.y;
+        var cx = PX(fx(u)), cy = PY(fy(v));
+        out += '<circle class="loch" cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + (pts.length > 12 ? 2.4 : 3.6) + '" fill="' + C.orange + '"/>';
+        hind.push({ x: cx - 6, y: cy - 6, w: 12, h: 12 });
+      });
+    }
+    // Bezeichnungen der Bezüge (innerhalb der Wand neben der Bezugskante, Schrift 13)
+    var wText = p.W === "links" ? "linke Wand" : "rechte Wand", vText = p.V === "boden" ? "Boden" : "Decke";
+    var wBr = Math.round(wText.length * 7.2), vBr = Math.round(vText.length * 7.2);
+    var wx = p.W === "links" ? Math.min(xr + 6, W - wBr - 2) : Math.max(xr - 6, wBr + 2);
+    var vy = p.V === "boden" ? Math.min(yr - 6, H - 4) : Math.max(yr + 17, 17);
+    out += '<text class="bez" x="' + n1(wx) + '" y="16" text-anchor="' + (p.W === "links" ? "start" : "end") + '" font-size="13" fill="' + C.dim + '" font-weight="600" stroke="#232326" stroke-width="3" paint-order="stroke">' + wText + '</text>';
+    out += '<text class="bez" x="' + (p.W === "links" ? W - 6 : 6) + '" y="' + n1(vy) + '" text-anchor="' + (p.W === "links" ? "end" : "start") + '" font-size="13" fill="' + C.dim + '" font-weight="600" stroke="#232326" stroke-width="3" paint-order="stroke">' + vText + '</text>';
+    hind.push({ x: p.W === "links" ? wx : wx - wBr, y: 3, w: wBr, h: 16 });
+    hind.push({ x: p.W === "links" ? W - 6 - vBr : 6, y: vy - 14, w: vBr, h: 17 });
+    platziere(labels, W, H, hind);
+    out += pillenSvg(labels);
+    return '<svg class="wand' + (kunde ? " kunde" : "") + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Wand mit Teil">' + out + '</svg>';
+  }
+
+  return { platziere: platziere, pillenSvg: pillenSvg, mini: mini, teilSkizze: teilSkizze, wandSkizze: wandSkizze, farben: C, pillBreite: pillBreite };
+})();
+</script>
+<script id="ui">
+// Bohrplan: Oberfläche. Ein Schritt pro Bildschirm. Alle Rechnungen kommen aus BP (logik.js), alle Bilder aus Z (zeichnen.js).
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  var INIT = typeof BP_INIT !== "undefined" ? BP_INIT : null;
+
+  // ---------- Zustand ----------
+  var S = {
+    screen: "teile", hist: [],
+    teile: [], teilHinweis: null,
+    teil: null, neu: false,
+    wunsch: BP.neuerWunsch(), wand: BP.neueWand(), zeigeWB: false, zeigeWH: false,
+    ausrichten: "wasserwaage", deckeL: null, deckeR: null, haken: [false, false, false],
+    loch: 0, erledigt: [], anz: { seite: "gemessen", bezug: "gemessen" },
+    zeigeFehler: false, fokus: null, buf: "", frisch: false, loeschen: null, plan: null,
+    best: [], bestHinweis: null, bestPlan: null, notiz: "", fuerReihe: false, wunschFuer: null
+  };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  var fmt = BP.fmt;
+
+  // ---------- Laden (aus der Ablage von Scriptable) ----------
+  function ladeStart() {
+    var teileRoh = INIT ? INIT.teile : null;
+    var r = BP.bereinigeTeile(teileRoh === undefined ? null : teileRoh);
+    S.teile = r.teile;
+    var hinw = [];
+    if (INIT && INIT.ladeFehler) hinw.push("Die gemerkten Teile konnten nicht gelesen werden. Neue Teile liegen in einer Ersatzdatei.");
+    else if (r.defekt || (INIT && INIT.teileDefekt)) hinw.push("Die Datei mit den gemerkten Teilen war beschädigt. Sie wurde nicht angefasst, neue Teile werden getrennt gemerkt.");
+    if (r.verworfen > 0) hinw.push(r.verworfen === 1 ? "Ein beschädigtes Teil wurde übersprungen." : r.verworfen + " beschädigte Teile wurden übersprungen.");
+    S.teilHinweis = hinw.length ? hinw.join(" ") : null;
+    S.plan = ladePlan(INIT ? INIT.plan : null);
+    var br = BP.bereinigeBestaetigungen(INIT && INIT.bestaetigungen !== undefined ? INIT.bestaetigungen : null);
+    S.best = br.eintraege;
+    var bh = [];
+    if (INIT && INIT.bestFehler) bh.push("Die Bestätigungen konnten nicht gelesen werden. Neue liegen in einer Ersatzdatei.");
+    else if (br.defekt || (INIT && INIT.bestDefekt)) bh.push("Die Datei mit den Bestätigungen war beschädigt. Sie wurde nicht angefasst, neue werden getrennt gemerkt.");
+    if (br.verworfen > 0) bh.push(br.verworfen === 1 ? "Eine beschädigte Bestätigung wurde übersprungen." : br.verworfen + " beschädigte Bestätigungen wurden übersprungen.");
+    S.bestHinweis = bh.length ? bh.join(" ") : null;
+  }
+  function ladePlan(roh) {
+    try {
+      var p = roh && roh.plan ? roh.plan : null;
+      if (!p || typeof p !== "object") return null;
+      var t = BP.sauberTeil(p.teil);
+      if (!t || BP.pruefeTeil(t).fehler) return null;
+      var w = BP.sauberWunsch(p.wunsch), wand = BP.sauberWand(p.wand);
+      return { teil: t, wunsch: w, wand: wand, ausrichten: p.ausrichten === "decke" ? "decke" : "wasserwaage", deckeL: BP.sauberWand({ b: p.deckeL }).b, deckeR: BP.sauberWand({ b: p.deckeR }).b };
+    } catch (e) { return null; }
+  }
+  function speichereTeile() { window.bpMeld("teile", BP.teileDatei(S.teile)); }
+  function planObjekt() {
+    return { teil: clone(S.teil), wunsch: clone(S.wunsch), wand: clone(S.wand), ausrichten: S.ausrichten, deckeL: S.deckeL, deckeR: S.deckeR };
+  }
+  var PLAN_SCREENS = ["wunsch", "kunde", "absichern", "bohren", "kontrolle"];
+  // sofort = true: gleich speichern (Schrittwechsel). Sonst gebündelt: frühestens 1 s nach der letzten Änderung.
+  function speicherePlan(sofort) {
+    if (S.teil && PLAN_SCREENS.indexOf(S.screen) >= 0) {
+      S.plan = ladePlan({ plan: planObjekt() });
+      window.bpMeld("plan", { version: 1, plan: planObjekt() }, !sofort);
+      if (sofort) window.bpSpuelen();
+    }
+  }
+  function loschePlan() { S.plan = null; window.bpMeld("plan", { version: 1, plan: null }); window.bpSpuelen(); }
+  function planHash() { return JSON.stringify([S.teil, S.wunsch, S.wand]); }
+  function jetzt() {
+    var d = new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; };
+    return { datum: d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()), uhr: z(d.getHours()) + ":" + z(d.getMinutes()) };
+  }
+  function datumText(datum, uhr) { var a = datum.split("-"); return a[2] + "." + a[1] + "." + a[0] + " um " + uhr; }
+
+  // ---------- Felder (Zahlen über die eigenen Tasten) ----------
+  function feldTeil(key) { // "teil.b" -> [objekt, name]
+    var p = key.split(".");
+    if (p[0] === "teil") return [S.teil, p[1]];
+    if (p[0] === "frei") return [S.teil.frei[+p[1]], p[2]];
+    if (p[0] === "wunsch") return [S.wunsch, p[1]];
+    if (p[0] === "wand") return [S.wand, p[1]];
+    if (p[0] === "decke") return [S, p[1] === "l" ? "deckeL" : "deckeR"];
+    return [{}, "x"];
+  }
+  function feldGet(key) { var f = feldTeil(key); var v = f[0][f[1]]; return v === undefined ? null : v; }
+  function feldSet(key, v) { var f = feldTeil(key); f[0][f[1]] = v; }
+  function feldName(key) {
+    var m = { "teil.b": "Breite", "teil.h": "Höhe", "teil.abstand": "Abstand Loch zu Loch", "teil.links": "Linkes Loch vom linken Rand", "teil.oben": "Von oben", "teil.rand": "Vom Seitenrand", "teil.unten": "Von unten", "teil.linie": "Schraubenlinie unter der Oberkante", "teil.laenge": "Länge der Schiene", "teil.randL": "Abstand vom linken Rand", "teil.erste": "Erste Schraube vom Schienenende", "teil.pb": "Breite der Platte", "teil.ph": "Höhe der Platte", "teil.pOben": "Platte unter der Oberkante des Geräts", "teil.pRandL": "Platte vom linken Rand des Geräts", "teil.lochOben": "Oberes Loch unter der Unterkante", "teil.lochAbstand": "Abstand der Löcher zueinander", "wunsch.hWert": "Höhe", "wunsch.sWert": "Seite", "wand.b": "Wandbreite", "wand.h": "Wandhöhe", "decke.l": "Abstand zur Decke links", "decke.r": "Abstand zur Decke rechts" };
+    if (key === "teil.abstand" && S.teil && (S.teil.art === "reihe")) return "Abstand zwischen den Teilen";
+    if (key === "teil.abstand" && S.teil && S.teil.art === "aufhaenger") return "Abstand Mitte zu Mitte";
+    if (key === "teil.links" && S.teil && S.teil.art === "aufhaenger") return "Linker Aufhänger vom linken Rand";
+    if (key === "teil.linie" && S.teil && S.teil.art === "aufhaenger") return "Aufhängepunkt unter der Oberkante";
+    if (key === "teil.linie" && S.teil && S.teil.art === "traeger") return "Bolzenmitte unter der Oberkante";
+    if (key === "teil.erste" && S.teil && S.teil.art === "traeger") return "Erster vom linken Rand";
+    if (key === "teil.h" && S.teil && S.teil.art === "traeger") return "Stärke";
+    if (m[key]) return m[key];
+    var p = key.split("."); if (p[0] === "frei") return "Loch " + (+p[1] + 1) + (p[2] === "x" ? " von links" : " von oben");
+    return "Maß";
+  }
+  function fehlerListe() { // alle Fehler des aktuellen Bildschirms: Schlüssel des Feldes -> { msg, leer }
+    var e = {}, r;
+    if ((S.screen === "teil" || S.screen === "reihe") && S.teil) {
+      r = BP.pruefeTeil(S.teil).e;
+      var DURCH = ["name", "muster", "anzahl", "frei", "variante", "lochAnz", "basis"];
+      Object.keys(r).forEach(function (k) { e[DURCH.indexOf(k) >= 0 || k.indexOf("frei.") === 0 ? k : "teil." + k] = r[k]; });
+    } else if (S.screen === "wunsch" && S.teil) {
+      r = BP.pruefeWunsch(S.teil, S.wunsch, S.wand).e;
+      var m = { hWert: "wunsch.hWert", sWert: "wunsch.sWert", wandB: "wand.b", wandH: "wand.h" };
+      Object.keys(r).forEach(function (k) { e[m[k]] = r[k]; });
+    } else if (S.screen === "absichern") {
+      if (S.ausrichten === "decke" && S.wunsch.hBezug === "boden" && !(S.wand.h > 0)) e["wand.h"] = { msg: "Für „wie die Decke“ brauche ich die Wandhöhe.", leer: true };
+      else if (S.wand.h !== null && S.wand.h <= 0) e["wand.h"] = { msg: S.wand.h < 0 ? "Das Maß darf nicht negativ sein." : "Das Maß muss größer als 0 sein.", leer: false };
+    }
+    return e;
+  }
+  function sichtbarFehler(key, fl) { var e = fl[key]; return e && (S.zeigeFehler || !e.leer) ? e.msg : null; }
+
+  function feldHtml(key, label, fl, opt) {
+    opt = opt || {};
+    var v = feldGet(key), aktiv = S.fokus === key, f = sichtbarFehler(key, fl);
+    var text = aktiv ? (S.buf === "" ? "" : S.buf) : (v === null ? "" : fmt(v));
+    var wert = '<span class="wert' + (text === "" && !aktiv ? " leer" : "") + '">' + (text === "" ? (aktiv ? "" : "–") : esc(text)) + '</span>';
+    var einheit = opt.einheit === undefined ? "cm" : opt.einheit;
+    var knopf = '<button class="feld' + (aktiv ? " aktiv" : "") + (f ? " fehl" : "") + '" data-act="feld" data-feld="' + key + '" aria-label="' + esc(label) + '">' + wert + '<small>' + einheit + '</small></button>';
+    if (opt.satz) return knopf + (f ? '<p class="fehler links" data-fehler="' + key + '" style="flex-basis:100%">' + esc(f) + '</p>' : "");
+    return '<div class="zeile"><div class="lab">' + label + '</div>' + knopf + '</div>' + (f ? '<p class="fehler" data-fehler="' + key + '">' + esc(f) + '</p>' : "");
+  }
+  function segHtml(act, items, extra) {
+    return '<div class="seg ' + (extra || "") + '">' + items.map(function (i) { return '<button data-act="' + act + '" data-v="' + i.v + '" class="' + (i.on ? "on" : "") + (i.aus ? " aus" : "") + '"' + (i.aus ? ' aria-disabled="true"' : "") + '>' + esc(i.t) + '</button>'; }).join("") + '</div>';
+  }
+
+  // ---------- Navigation ----------
+  var SCHRITT = { teile: 1, bestliste: 1, befest: 2, teil: 2, "reihe-basis": 2, reihe: 2, wunsch: 3, kunde: 4, absichern: 5, bohren: 6, kontrolle: 6 };
+  function gehe(screen, merken) {
+    if (merken !== false) S.hist.push(S.screen);
+    S.screen = screen; S.fokus = null; S.buf = ""; S.zeigeFehler = false;
+    if (PLAN_SCREENS.indexOf(screen) >= 0) speicherePlan(true); else window.bpSpuelen();
+    render(true);
+  }
+  function zurueck() {
+    if (S.screen === "bohren" && S.loch > 0) { S.loch--; S.fokus = null; render(true); return; }
+    if (S.screen === "kontrolle") { S.screen = "bohren"; S.loch = Math.max(0, ergebnis().loecher.length - 1); render(true); return; }
+    var z = S.hist.pop(); if (!z) return;
+    S.screen = z; S.fokus = null; S.buf = ""; S.zeigeFehler = false;
+    if (PLAN_SCREENS.indexOf(z) >= 0) speicherePlan(true); else window.bpSpuelen();
+    render(true);
+  }
+  function ergebnis() { return BP.berechne(S.teil, S.wunsch, S.wand, S.ausrichten); }
+
+  // ---------- Bildschirme ----------
+  function untertitel(t) {
+    var n = (BP.lochPunkte(t) || []).length, m = BP.abm(t);
+    var mass = fmt(m.b) + " × " + fmt(m.h) + " cm";
+    var loecher = n === 1 ? "1 Loch" : n + " Löcher";
+    if (t.art === "schiene") return mass + " · Schiene" + (n ? " · " + n + (n === 1 ? " Schraube" : " Schrauben") : "");
+    if (t.art === "aufhaenger") return mass + " · " + (t.muster === "zwei" ? "2 Aufhänger" : "1 Aufhänger");
+    if (t.art === "halterplatte") return mass + " · Halterplatte · " + loecher;
+    if (t.art === "traeger") return mass + " · " + (t.variante === "konsolen" ? t.anzahl + (t.anzahl === 1 ? " Konsole" : " Konsolen") : t.anzahl + (t.anzahl === 1 ? " Bolzen" : " Bolzen"));
+    if (t.art === "reihe") return t.anzahl + " × " + (t.basis ? t.basis.name : "") + " · " + mass;
+    return mass + " · " + loecher;
+  }
+  var ICON_STIFT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  var ICON_MUELL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+
+  function sTeile() {
+    var h = '<div class="titel-klein">Schritt 1</div><h1>Meine Teile</h1><p class="sub">Tippe ein Teil an. Die App merkt sich jedes Teil.</p>';
+    if (S.teilHinweis) h += '<div class="hinweis" id="hinweis-teile">' + esc(S.teilHinweis) + '</div>';
+    if (S.plan) h += '<button class="weiter-plan" data-act="plan-weiter">Letzten Plan fortsetzen<span>' + esc(S.plan.teil.name) + ' · ' + untertitel(S.plan.teil) + '</span></button>';
+    h += '<div class="karte liste">';
+    if (!S.teile.length) h += '<div class="leer">Noch kein Teil gemerkt. Lege dein erstes Teil an, zum Beispiel ein Logo oder einen Schrank.</div>';
+    S.teile.forEach(function (t) {
+      h += '<div class="teilzeile"><button class="teilknopf" data-act="lade" data-id="' + esc(t.id) + '">' + Z.mini(t) + '<div style="min-width:0"><div class="t">' + esc(t.name) + '</div><div class="s">' + untertitel(t) + '</div></div></button>' +
+        '<button class="ikon" data-act="aendern" data-id="' + esc(t.id) + '" aria-label="Teil ändern">' + ICON_STIFT + '</button>' +
+        '<button class="ikon rot" data-act="loeschen" data-id="' + esc(t.id) + '" aria-label="Teil löschen">' + ICON_MUELL + '</button></div>';
+    });
+    h += '<button class="neu" data-act="neu"><span style="font-size:22px">+</span> Neues Teil</button></div>';
+    h += '<button class="link" data-act="best-liste" id="best-eintrag">Bestätigungen' + (S.best.length ? " (" + S.best.length + ")" : "") + '</button>';
+    return h;
+  }
+
+  var K = '#d1d1d6', O = '#ff9f0a';
+  var ICONS = {
+    loecher: '<svg viewBox="0 0 58 40"><rect x="4" y="6" width="50" height="28" rx="4" fill="none" stroke="' + K + '" stroke-width="1.5"/><circle cx="12" cy="13" r="3" fill="' + O + '"/><circle cx="46" cy="13" r="3" fill="' + O + '"/></svg>',
+    schiene: '<svg viewBox="0 0 58 40"><rect x="10" y="4" width="38" height="32" rx="4" fill="none" stroke="' + K + '" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="4" y="9" width="50" height="5" rx="2.5" fill="' + O + '"/></svg>',
+    aufhaenger: '<svg viewBox="0 0 58 40"><rect x="8" y="12" width="42" height="24" rx="3" fill="none" stroke="' + K + '" stroke-width="1.5"/><path d="M14 16 L29 5 L44 16" fill="none" stroke="' + K + '" stroke-width="1.3"/><circle cx="29" cy="5" r="3" fill="' + O + '"/></svg>',
+    halterplatte: '<svg viewBox="0 0 58 40"><rect x="4" y="5" width="50" height="30" rx="4" fill="none" stroke="' + K + '" stroke-width="1.5"/><rect x="20" y="11" width="18" height="18" rx="2" fill="none" stroke="' + O + '" stroke-width="1.5"/><circle cx="24" cy="15" r="1.8" fill="' + O + '"/><circle cx="34" cy="15" r="1.8" fill="' + O + '"/><circle cx="24" cy="25" r="1.8" fill="' + O + '"/><circle cx="34" cy="25" r="1.8" fill="' + O + '"/></svg>',
+    traeger: '<svg viewBox="0 0 58 40"><rect x="4" y="15" width="50" height="8" rx="2" fill="rgba(255,255,255,.14)" stroke="' + K + '" stroke-width="1.5"/><circle cx="15" cy="19" r="3" fill="' + O + '"/><circle cx="43" cy="19" r="3" fill="' + O + '"/></svg>',
+    reihe: '<svg viewBox="0 0 58 40"><rect x="3" y="10" width="14" height="20" rx="2" fill="none" stroke="' + K + '" stroke-width="1.5"/><rect x="22" y="10" width="14" height="20" rx="2" fill="none" stroke="' + K + '" stroke-width="1.5"/><rect x="41" y="10" width="14" height="20" rx="2" fill="none" stroke="' + K + '" stroke-width="1.5"/><line x1="17" y1="35" x2="22" y2="35" stroke="' + O + '" stroke-width="2"/><line x1="36" y1="35" x2="41" y2="35" stroke="' + O + '" stroke-width="2"/></svg>',
+    aufh_mittig: '<svg viewBox="0 0 58 40"><rect x="8" y="12" width="42" height="24" rx="3" fill="none" stroke="' + K + '" stroke-width="1.5"/><circle cx="29" cy="18" r="3" fill="' + O + '"/></svg>',
+    aufh_zwei: '<svg viewBox="0 0 58 40"><rect x="8" y="12" width="42" height="24" rx="3" fill="none" stroke="' + K + '" stroke-width="1.5"/><circle cx="18" cy="18" r="3" fill="' + O + '"/><circle cx="40" cy="18" r="3" fill="' + O + '"/></svg>',
+    konsole: '<svg viewBox="0 0 58 40"><rect x="4" y="8" width="50" height="6" rx="2" fill="rgba(255,255,255,.14)" stroke="' + K + '" stroke-width="1.5"/><path d="M14 14 V32 M44 14 V32" stroke="' + K + '" stroke-width="1.5"/><circle cx="14" cy="22" r="2.4" fill="' + O + '"/><circle cx="14" cy="29" r="2.4" fill="' + O + '"/><circle cx="44" cy="22" r="2.4" fill="' + O + '"/><circle cx="44" cy="29" r="2.4" fill="' + O + '"/></svg>',
+    zwei_oben: '<svg viewBox="0 0 58 40"><rect x="4" y="6" width="50" height="28" rx="4" fill="none" stroke="' + K + '" stroke-width="1.5"/><circle cx="12" cy="13" r="3" fill="' + O + '"/><circle cx="46" cy="13" r="3" fill="' + O + '"/></svg>',
+    vier_ecken: '<svg viewBox="0 0 58 40"><rect x="4" y="6" width="50" height="28" rx="4" fill="none" stroke="' + K + '" stroke-width="1.5"/><circle cx="12" cy="13" r="3" fill="' + O + '"/><circle cx="46" cy="13" r="3" fill="' + O + '"/><circle cx="12" cy="27" r="3" fill="' + O + '"/><circle cx="46" cy="27" r="3" fill="' + O + '"/></svg>',
+    mitte_oben: '<svg viewBox="0 0 58 40"><rect x="4" y="6" width="50" height="28" rx="4" fill="none" stroke="' + K + '" stroke-width="1.5"/><circle cx="29" cy="13" r="3" fill="' + O + '"/></svg>',
+    frei: '<svg viewBox="0 0 58 40"><rect x="4" y="6" width="50" height="28" rx="4" fill="none" stroke="' + K + '" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="14" cy="16" r="3" fill="' + O + '"/><circle cx="33" cy="12" r="3" fill="' + O + '"/><circle cx="44" cy="26" r="3" fill="' + O + '"/></svg>'
+  };
+  function sBefest() {
+    var arten = [["loecher", "Löcher im Teil", "Logo, Schild, Leiste", true], ["schiene", "Schiene", "Hängeschrank, Board", true], ["aufhaenger", "Aufhänger", "Bild, Spiegel", true], ["halterplatte", "Halterplatte", "Fernseher", true], ["traeger", "Träger", "Regal, Bolzen", true], ["reihe", "Reihe", "mehrere nebeneinander", !S.fuerReihe]];
+    var h = '<div class="titel-klein">Schritt 2</div><h1>Wie wird es befestigt?</h1><p class="sub">Eine Kachel antippen. Die App fragt dann nur, was dazu gehört.</p><div class="karte"><div class="kacheln">';
+    arten.forEach(function (a) {
+      if (a[3]) h += '<button class="kachel" data-act="art" data-v="' + a[0] + '">' + ICONS[a[0]] + '<b>' + a[1] + '</b><span>' + a[2] + '</span></button>';
+      else h += '<div class="kachel aus" aria-disabled="true">' + ICONS[a[0]] + '<b>' + a[1] + '</b><span>' + a[2] + '</span><span class="bald">nicht in der Reihe</span></div>';
+    });
+    return h + '</div></div>';
+  }
+
+  function nameFeld(fl) {
+    var f = sichtbarFehler("name", fl);
+    return '<div class="zeile"><div class="lab">Name</div><input id="f-name" class="name' + (f ? " fehl" : "") + '" type="text" maxlength="' + BP.MAX_NAME + '" value="' + esc(S.teil.name) + '" placeholder="z. B. Logo" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>' + (f ? '<p class="fehler" data-fehler="name">' + esc(f) + '</p>' : "");
+  }
+  var MUSTER = [["zwei_oben", "2 oben"], ["vier_ecken", "4 Ecken"], ["mitte_oben", "1 Mitte oben"], ["frei", "frei"]];
+  function stepper(act, label, wert, min, max, idAttr, weniger, mehr) {
+    return '<div class="zeile"><div class="lab">' + label + '</div><div class="stepper"><button data-act="' + act + '" data-v="-1" aria-label="' + weniger + '"' + (wert <= min ? " disabled" : "") + '>−</button><b id="' + idAttr + '">' + wert + '</b><button data-act="' + act + '" data-v="1" aria-label="' + mehr + '"' + (wert >= max ? " disabled" : "") + '>+</button></div></div>';
+  }
+  function sichtSeg(t) { return segHtml("sicht", [{ v: "vorn", t: "Ich sehe es von vorn", on: t.sicht === "vorn" }, { v: "hinten", t: "von hinten", on: t.sicht === "hinten" }], "gruen"); }
+  function fehlZeile(key, fl) { var f = sichtbarFehler(key, fl); return f ? '<p class="fehler links" data-fehler="' + key + '" style="padding-top:8px">' + esc(f) + '</p>' : ""; }
+  function kachelReihe(daten, act, aktiv) {
+    return '<div class="kacheln" style="grid-template-columns:1fr 1fr;margin-top:2px">' + daten.map(function (v) { return '<button class="kachel klein' + (aktiv === v[0] ? " on" : "") + '" data-act="' + act + '" data-v="' + v[0] + '">' + v[2] + '<b style="font-size:15px">' + v[1] + '</b></button>'; }).join("") + '</div>';
+  }
+  // Lochmuster (2 oben, 4 Ecken, 1 Mitte oben, frei): bei Löchern im Teil und in der Halterplatte
+  function musterKarten(t, fl, plat) {
+    var n2 = plat ? 3 : 2, n3 = n2 + 1;
+    var h = '<div class="karte"><h2><span class="n">' + n2 + '</span>' + (plat ? "Löcher in der Platte" : "Lochmuster") + '</h2><p class="frage">' + (plat ? "Wie sitzen die Löcher in der Platte?" : "Wie sitzen die Löcher im Teil?") + '</p><div class="kacheln" style="grid-template-columns:1fr 1fr 1fr 1fr;margin-top:10px">';
+    MUSTER.forEach(function (m) { h += '<button class="kachel klein' + (t.muster === m[0] ? " on" : "") + '" data-act="muster" data-v="' + m[0] + '">' + ICONS[m[0]] + '<b style="font-size:13px">' + m[1] + '</b></button>'; });
+    h += '</div>';
+    if (sichtbarFehler("muster", fl)) h += '<p class="fehler links" style="padding-top:8px">' + esc(sichtbarFehler("muster", fl)) + '</p>';
+    h += '</div>';
+    if (t.muster) {
+      h += '<div class="karte"><h2><span class="n">' + n3 + '</span>Maße der Löcher</h2>';
+      h += sichtSeg(t);
+      var zus = t.sicht === "hinten" ? " (von hinten gesehen)" : "", pl = plat ? " der Platte" : "";
+      if (plat) h += '<p class="klein" style="margin-bottom:2px">Gemessen vom Rand der Platte.</p>';
+      if (t.muster === "zwei_oben") h += feldHtml("teil.abstand", "Abstand Loch zu Loch, Mitte zu Mitte", fl) + feldHtml("teil.links", "Linkes Loch vom linken Rand" + pl + zus, fl) + feldHtml("teil.oben", "Von oben", fl);
+      else if (t.muster === "vier_ecken") h += feldHtml("teil.rand", "Vom Seitenrand" + pl + zus, fl) + feldHtml("teil.oben", "Von oben", fl) + feldHtml("teil.unten", "Von unten", fl);
+      else if (t.muster === "mitte_oben") h += feldHtml("teil.oben", "Von oben", fl);
+      else {
+        t.frei.forEach(function (q, i) {
+          h += '<div class="zeile" style="border-top:1px solid var(--line)"><div class="lab"><b>Loch ' + (i + 1) + '</b></div><button class="ikon rot" data-act="frei-weg" data-v="' + i + '" aria-label="Loch ' + (i + 1) + ' entfernen" style="height:48px">' + ICON_MUELL + '</button></div>';
+          h += feldHtml("frei." + i + ".x", "von links" + zus, fl) + feldHtml("frei." + i + ".y", "von oben", fl);
+        });
+        if (sichtbarFehler("frei", fl)) h += '<p class="fehler links">' + esc(sichtbarFehler("frei", fl)) + '</p>';
+        h += '<button class="plus" data-act="frei-neu">+ Loch hinzufügen</button>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  function aufhaengerKarte(t, fl) {
+    var h = '<div class="karte"><h2><span class="n">2</span>Aufhänger</h2>' + kachelReihe([["mittig", "1 Aufhänger mittig", ICONS.aufh_mittig], ["zwei", "2 Aufhänger", ICONS.aufh_zwei]], "aufh-muster", t.muster);
+    h += fehlZeile("muster", fl);
+    h += '<p class="frage" style="margin-top:12px">Wie weit sitzt der Aufhängepunkt unter der Oberkante?</p><p class="klein" style="margin:2px 0 6px">Miss bis dorthin, wo das Teil später aufliegt. Bei einem Schlüsselloch: das obere Ende des Schlitzes.</p>';
+    h += sichtSeg(t);
+    var zus = t.sicht === "hinten" ? " (von hinten gesehen)" : "";
+    h += feldHtml("teil.linie", "Aufhängepunkt unter der Oberkante", fl);
+    if (t.muster === "zwei") h += feldHtml("teil.abstand", "Abstand Mitte zu Mitte", fl) + feldHtml("teil.links", "Linker Aufhänger vom linken Rand" + zus, fl);
+    return h + '</div>';
+  }
+  function halterKarten(t, fl) {
+    var h = '<div class="karte"><h2><span class="n">2</span>Platte</h2>';
+    h += feldHtml("teil.pb", "Breite der Platte", fl) + feldHtml("teil.ph", "Höhe der Platte", fl);
+    h += '<p class="frage" style="margin-top:6px">Wie weit sitzt die Oberkante der Platte unter der Oberkante des Geräts?</p>';
+    h += feldHtml("teil.pOben", "Oberkante der Platte unter der Oberkante des Geräts", fl);
+    h += segHtml("plattelage", [{ v: "mittig", t: "Platte mittig am Gerät", on: t.pMittig }, { v: "abstand", t: "Mit Abstand vom linken Rand des Geräts", on: !t.pMittig }]);
+    if (!t.pMittig) h += feldHtml("teil.pRandL", "Abstand vom linken Rand des Geräts", fl);
+    return h + '</div>' + musterKarten(t, fl, true);
+  }
+  function traegerKarte(t, fl) {
+    var bolzen = t.variante === "bolzen", kons = t.variante === "konsolen";
+    var h = '<div class="karte"><h2><span class="n">2</span>Befestigung</h2>' + kachelReihe([["bolzen", "Bolzen (unsichtbar)", ICONS.traeger], ["konsolen", "Konsolen", ICONS.konsole]], "variante", t.variante);
+    h += fehlZeile("variante", fl);
+    if (bolzen || kons) {
+      h += sichtSeg(t);
+      h += stepper("anzahl", bolzen ? "Bolzen, Anzahl" : "Konsolen, Anzahl", t.anzahl, 1, BP.MAX_SCHRAUBEN, "anzahl", "Einer weniger", "Einer mehr");
+      h += fehlZeile("anzahl", fl);
+      if (t.anzahl >= 2) h += feldHtml("teil.erste", bolzen ? "Abstand des ersten Bolzens vom linken Rand" : "Abstand der ersten Konsole (Mitte) vom linken Rand", fl);
+      if (bolzen) {
+        h += '<p class="frage" style="margin-top:6px">Wie weit sitzt die Bolzenmitte unter der Oberkante des Bretts?</p>' + feldHtml("teil.linie", "Bolzenmitte unter der Oberkante des Bretts", fl);
+      } else {
+        h += stepper("loch-anz", "Löcher je Konsole, untereinander", t.lochAnz, 1, BP.MAX_KONSOLENLOECHER, "loch-anz", "Ein Loch weniger", "Ein Loch mehr");
+        h += '<p class="frage" style="margin-top:6px">Wie weit sitzt das obere Loch unter der Unterkante des Bretts?</p>' + feldHtml("teil.lochOben", "Oberes Loch unter der Unterkante des Bretts", fl);
+        if (t.lochAnz >= 2) h += feldHtml("teil.lochAbstand", "Abstand der Löcher zueinander", fl);
+      }
+      if (t.anzahl >= 2 && !BP.pruefeTeil(t).fehler) {
+        var xs = BP.verteile(t.b, t.erste, t.anzahl), ab = []; for (var i = 1; i < xs.length; i++) ab.push(fmt(xs[i] - xs[i - 1]));
+        h += '<p class="klein" id="abstaende">Abstände: ' + ab.join(" · ") + ' cm (gleichmäßig verteilt)</p>';
+      }
+    }
+    return h + '</div>';
+  }
+  function skizzenKarte(t) {
+    var hinten = t.art !== "schiene" && t.sicht === "hinten";
+    var satz = { loecher: "Miss bis zur Mitte des Lochs.", schiene: "Miss bis zur Mitte des Lochs.", halterplatte: "Miss bis zur Mitte des Lochs.", aufhaenger: "Miss bis zum Aufhängepunkt.", traeger: t.variante === "konsolen" ? "Miss bis zur Mitte der Konsole." : "Miss bis zur Mitte des Bolzens." }[t.art];
+    var h = '<div class="karte"><h2>Skizze' + (hinten ? " · Rückseite" : "") + '</h2><div id="skizze">' + Z.teilSkizze(t, {}) + '</div>';
+    h += '<p class="text" style="margin-top:8px"><b>' + satz + '</b></p>';
+    if (hinten) {
+      h += '<p class="klein">Von hinten ist das Lochbild gespiegelt. So sitzt es an der Wand, von vorn gesehen:</p>';
+      if (BP.lochPunkte(t)) h += '<div id="skizze-vorn">' + Z.teilSkizze(t, { vorn: true, masse: false }) + '</div>';
+    }
+    return h + '</div>';
+  }
+  function sTeil() {
+    var t = S.teil, fl = fehlerListe(), art = t.art;
+    var T = { loecher: "Löcher im Teil", schiene: "Schiene", aufhaenger: "Aufhänger", halterplatte: "Halterplatte", traeger: "Träger" }[art];
+    var h = '<div class="titel-klein">Schritt 2 · ' + T + '</div><h1>' + (S.neu ? "Neues Teil" : "Teil ändern") + '</h1>';
+    var l1 = { halterplatte: ["Gerät", "Breite", "Höhe"], traeger: ["Brett", "Breite", "Stärke"] }[art] || ["Teil", "Breite", "Höhe"];
+    h += '<div class="karte"><h2><span class="n">1</span>' + l1[0] + '</h2>' + nameFeld(fl) + feldHtml("teil.b", l1[1], fl) + feldHtml("teil.h", l1[2], fl) + '</div>';
+    if (art === "schiene") {
+      h += '<div class="karte"><h2><span class="n">2</span>Schiene</h2>';
+      h += '<p class="frage">Wie weit sitzt die Schraubenlinie unter der Oberkante?</p><p class="klein" style="margin:2px 0 6px">steht in der Anleitung des Herstellers</p>';
+      h += feldHtml("teil.linie", "Schraubenlinie unter der Oberkante", fl);
+      h += feldHtml("teil.laenge", "Länge der Schiene", fl);
+      h += segHtml("schiene-lage", [{ v: "mittig", t: "Schiene mittig am Teil", on: t.mittig }, { v: "abstand", t: "Mit Abstand vom linken Rand", on: !t.mittig }]);
+      if (!t.mittig) h += feldHtml("teil.randL", "Abstand vom linken Rand", fl);
+      h += stepper("anzahl", "Schrauben, Anzahl", t.anzahl, 1, BP.MAX_SCHRAUBEN, "anzahl", "Eine Schraube weniger", "Eine Schraube mehr");
+      h += feldHtml("teil.erste", "Abstand der ersten Schraube vom Schienenende", fl);
+      var p = BP.lochPunkte(t), sf = fl["anzahl"];
+      if (sf) h += '<p class="fehler">' + esc(sf.msg) + '</p>';
+      if (p && p.length >= 2 && !BP.pruefeTeil(t).fehler) {
+        var ab = []; for (var i = 1; i < p.length; i++) ab.push(fmt(p[i].x - p[i - 1].x));
+        h += '<p class="klein" id="abstaende">Abstände zwischen den Schrauben: ' + ab.join(" · ") + ' cm (gleichmäßig verteilt)</p>';
+      }
+      h += '</div>';
+    } else if (art === "aufhaenger") h += aufhaengerKarte(t, fl);
+    else if (art === "halterplatte") h += halterKarten(t, fl);
+    else if (art === "traeger") h += traegerKarte(t, fl);
+    else h += musterKarten(t, fl, false);
+    h += skizzenKarte(t);
+    h += '<button class="gross orange" data-act="teil-weiter" id="btn-weiter">Weiter</button>';
+    return h;
+  }
+
+  // ---------- Reihe ----------
+  function sReiheBasis() {
+    var h = '<div class="titel-klein">Schritt 2 · Reihe</div><h1>Welches Teil?</h1><p class="sub">Dieses Teil kommt mehrfach nebeneinander an die Wand.</p><div class="karte liste" id="reihe-liste">';
+    var liste = S.teile.filter(function (x) { return x.art !== "reihe"; });
+    if (!liste.length) h += '<div class="leer">Noch kein Teil gemerkt. Lege zuerst ein Teil an.</div>';
+    liste.forEach(function (t) {
+      h += '<div class="teilzeile"><button class="teilknopf" data-act="reihe-teil" data-id="' + esc(t.id) + '">' + Z.mini(t) + '<div style="min-width:0"><div class="t">' + esc(t.name) + '</div><div class="s">' + untertitel(t) + '</div></div></button></div>';
+    });
+    return h + '<button class="neu" data-act="reihe-neu"><span style="font-size:22px">+</span> Neues Teil</button></div>';
+  }
+  function sReihe() {
+    var t = S.teil, fl = fehlerListe(), b = t.basis;
+    var h = '<div class="titel-klein">Schritt 2 · Reihe</div><h1>' + (S.neu ? "Neue Reihe" : "Reihe ändern") + '</h1>';
+    h += '<div class="karte"><h2><span class="n">1</span>Reihe</h2>' + nameFeld(fl);
+    h += '<div class="zeile"><div class="teilknopf" style="padding:6px 0">' + (b ? Z.mini(b) : "") + '<div style="min-width:0"><div class="t">' + esc(b ? b.name : "") + '</div><div class="s">' + (b ? untertitel(b) : "") + '</div></div></div><button class="plus" data-act="reihe-basis-aendern" style="flex:none">anderes Teil</button></div>';
+    h += fehlZeile("basis", fl);
+    h += stepper("reihe-anzahl", "Anzahl der Teile", t.anzahl, 2, BP.MAX_REIHE, "anzahl", "Ein Teil weniger", "Ein Teil mehr");
+    h += feldHtml("teil.abstand", "Abstand zwischen den Teilen, Kante zu Kante", fl);
+    h += '</div>';
+    h += '<div class="karte"><h2>Skizze</h2><div id="skizze">' + Z.teilSkizze(t, {}) + '</div><p class="text" style="margin-top:8px"><b>Der Abstand wird von Kante zu Kante gemessen. 0 ist erlaubt.</b></p></div>';
+    h += '<button class="gross orange" data-act="reihe-weiter" id="btn-weiter">Weiter</button>';
+    return h;
+  }
+
+  var HOEHE_KANTEN = [["unten", "Unterkante"], ["mitte", "Mitte"], ["oben", "Oberkante"]];
+  var SEITE_KANTEN = [["links", "linke Kante"], ["mitte", "Mitte"], ["rechts", "rechte Kante"]];
+  function vorschauHtml() {
+    return '<div class="vorschau" id="vorschau">' + Z.wandSkizze({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, W: 354, H: 150, modus: "wunsch" }) + '</div>';
+  }
+  function sWunsch() {
+    var w = S.wunsch, fl = fehlerListe();
+    var h = '<div class="titel-klein">Schritt 3</div><h1>Wunsch des Kunden</h1><p class="sub">' + esc(S.teil.name) + ' · ' + untertitel(S.teil) + '</p>';
+    var gilt = { halterplatte: "Der Wunsch gilt für das Gerät.", traeger: "Der Wunsch gilt für das Brett.", reihe: "Der Wunsch gilt für die ganze Reihe." }[S.teil.art];
+    if (gilt) h += '<p class="klein" id="gilt-fuer" style="margin-top:2px">' + gilt + '</p>';
+    var seiteKanten = S.teil.art === "reihe" ? [["links", "linke Kante der Reihe"], ["mitte", "Mitte der Reihe"], ["rechts", "rechte Kante der Reihe"]] : SEITE_KANTEN;
+    h += vorschauHtml();
+    h += '<div class="karte blau"><h2><span class="n">1</span>Höhe</h2>';
+    h += '<div class="chips">' + HOEHE_KANTEN.map(function (k) { return '<button class="chip' + (w.hKante === k[0] ? " on" : "") + '" data-act="hkante" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
+    h += '<div class="satz" style="margin-top:10px">' + feldHtml("wunsch.hWert", "Höhe", fl, { satz: true }) + '</div>';
+    h += '<div class="chips">' + [["boden", "vom Boden"], ["decke", "von der Decke"]].map(function (k) { return '<button class="chip' + (w.hBezug === k[0] ? " on" : "") + '" data-act="hbezug" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div></div>';
+    h += '<div class="karte blau"><h2><span class="n">2</span>Seite</h2>';
+    h += '<button class="schnell' + (w.mittig ? " on" : "") + '" data-act="mittig">' + (w.mittig ? "✓ " : "") + 'mittig an der Wand</button>';
+    if (!w.mittig) {
+      h += '<div class="chips">' + seiteKanten.map(function (k) { return '<button class="chip' + (w.sKante === k[0] ? " on" : "") + '" data-act="skante" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
+      h += '<div class="satz" style="margin-top:10px">' + feldHtml("wunsch.sWert", "Seite", fl, { satz: true }) + '</div>';
+      h += '<div class="chips">' + [["links", "von linker Wand"], ["rechts", "von rechter Wand"]].map(function (k) { return '<button class="chip' + (w.sBezug === k[0] ? " on" : "") + '" data-act="sbezug" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
+    }
+    h += '</div>';
+    var nB = w.mittig || S.zeigeWB || S.wand.b !== null, nH = S.zeigeWH || S.wand.h !== null;
+    h += '<div class="karte"><h2><span class="n">3</span>Wand, nur wenn nötig</h2>';
+    if (nB) h += feldHtml("wand.b", w.mittig ? "Wandbreite (für „mittig“)" : "Wandbreite (zum Umrechnen)", fl); else h += '<button class="plus" data-act="wand-b">+ Wandbreite angeben</button>';
+    if (nH) h += feldHtml("wand.h", "Wandhöhe (zum Umrechnen)", fl); else h += '<button class="plus" data-act="wand-h">+ Wandhöhe angeben</button>';
+    h += '<p class="klein">Ohne Wandmaß kann ich später nicht auf die andere Seite oder zwischen Boden und Decke umrechnen.</p></div>';
+    h += '<button class="gross orange" data-act="wunsch-weiter" id="btn-weiter">Weiter</button>';
+    return h;
+  }
+
+  var HAKEN = ["Leitungen geprüft", "Wand und Dübel passen", "Gegenmaß nehme ich vor dem Bohren"];
+  function sAbsichern() {
+    var fl = fehlerListe(), alle = S.haken.every(Boolean);
+    var h = '<div class="titel-klein">Schritt 5</div><h1>Kurz absichern</h1><p class="sub">Das prüfst du. Die App prüft keine Wand.</p>';
+    h += '<div class="karte">' + HAKEN.map(function (t, i) { return '<button class="haken' + (S.haken[i] ? " on" : "") + '" data-act="haken" data-v="' + i + '" role="checkbox" aria-checked="' + !!S.haken[i] + '"><i>✓</i>' + t + '</button>'; }).join("") + '</div>';
+    h += '<div class="karte"><h2>Ausrichten</h2>' + segHtml("ausrichten", [{ v: "wasserwaage", t: "nach Wasserwaage", on: S.ausrichten === "wasserwaage" }, { v: "decke", t: "wie die Decke", on: S.ausrichten === "decke" }], "gruen");
+    if (S.ausrichten === "decke") {
+      h += '<p class="klein" style="margin-bottom:4px">Miss den Abstand zur Decke links und rechts. Nur als Hinweis, wie schief sie ist. Im Bohrmodus bekommt jedes Loch sein Maß von der Decke.</p>';
+      h += feldHtml("decke.l", "Abstand zur Decke links", fl) + feldHtml("decke.r", "Abstand zur Decke rechts", fl);
+      if (S.deckeL !== null && S.deckeR !== null) { var d = Math.abs(S.deckeL - S.deckeR); h += '<p class="diff" id="diff">' + (d === 0 ? "Links und rechts gleich." : "Unterschied: " + fmt(d) + " cm") + '</p>'; }
+      if (S.wunsch.hBezug === "boden") h += feldHtml("wand.h", "Wandhöhe (zum Umrechnen auf die Decke)", fl);
+    } else h += '<p class="klein">Jedes weitere Loch misst du mit der Wasserwaage vom Start-Loch aus.</p>';
+    h += '</div>';
+    h += '<div class="tipp" id="tipp">' + esc(BP.tippAbsichern(S.teil, S.wunsch, S.wand)) + '</div>';
+    var kannWeiter = alle && !(S.ausrichten === "decke" && fl["wand.h"]);
+    h += '<button class="gross orange" data-act="absichern-weiter" id="btn-weiter"' + (kannWeiter ? "" : " disabled") + '>Zum Bohren</button>';
+    if (!alle) h += '<p class="sperrgrund">Erst alle drei Haken setzen.</p>';
+    else if (!kannWeiter) h += '<p class="sperrgrund">Für „wie die Decke“ fehlt noch die Wandhöhe.</p>';
+    return h;
+  }
+
+  var WAND_WORT = { links: "von der linken Wand", rechts: "von der rechten Wand" }, BEZ_WORT = { boden: "vom Boden", decke: "von der Decke" };
+  function zahlKlasse(text) { return text.length >= 7 ? "l" : text.length >= 5 ? "m" : ""; }
+  function grossZahl(wert, von, umg) {
+    var t = fmt(wert);
+    return '<div class="zz"><div class="num ' + zahlKlasse(t) + '">' + esc(t) + '<small>cm</small></div><div class="von">' + esc(von) + '</div>' + (umg ? '<span class="umg">umgerechnet' + (umg === true ? "" : " über " + esc(umg)) + '</span>' : "") + '</div>';
+  }
+  function ueberText(ueberB, ueberH) {
+    var t = []; if (ueberB && S.wand.b) t.push("Wandbreite " + fmt(S.wand.b)); if (ueberH && S.wand.h) t.push("Wandhöhe " + fmt(S.wand.h));
+    return t.join(" und ");
+  }
+  function sBohren() {
+    var er = ergebnis(); if (!er) return '<div class="hinweis rot">Der Plan passt nicht mehr. Geh zurück und prüfe die Maße.</div>';
+    var l = er.loecher[S.loch], n = er.loecher.length, w = S.wunsch, dk = S.ausrichten === "decke";
+    var um = BP.umschalter(S.wand);
+    var anzS = um.seite ? S.anz.seite : "gemessen", anzB = um.bezug ? S.anz.bezug : "gemessen";
+    var m = BP.anzeigeMass(l, { seite: anzS === "andere" ? "andere" : "", bezug: !dk && anzB === "andere" ? "andere" : "" }) || BP.anzeigeMass(l, {});
+    var h = '<div class="lab-h"><span><em>' + (S.loch === 0 ? "Start-Loch" : "Loch " + l.nr) + '</em> · ' + l.nr + ' von ' + n + (er.teile > 1 ? ' · Teil ' + (l.ti + 1) + ' von ' + er.teile : '') + '</span><span style="color:var(--dim)">' + (S.erledigt.filter(Boolean).length) + ' angezeichnet</span></div>';
+    h += '<div class="karte wandkarte" id="wandkarte">' + Z.wandSkizze({ teil: S.teil, wunsch: w, wand: S.wand, W: 354, H: 190, modus: "bohren", ergebnis: er, aktiv: S.loch, erledigt: S.erledigt }) + '</div>';
+    var uUmg = m.uUmgerechnet ? (ueberText(true, false) || true) : false;
+    var vWert = m.v, vVon = BEZ_WORT[m.vBez], vUmg = m.vUmgerechnet ? (ueberText(false, true) || true) : false;
+    if (dk) { var vd = BP.vonDecke(l); if (vd) { vWert = vd.v; vVon = "von der Decke"; vUmg = vd.umgerechnet ? (ueberText(false, true) || true) : false; } }
+    if (S.loch === 0 || dk) {
+      h += '<div class="gross-zahlen" id="grosszahlen">' + grossZahl(m.u, WAND_WORT[m.uBez], uUmg) + grossZahl(vWert, vVon, vUmg) + '</div>';
+      if (dk) h += '<span class="mit" style="background:rgba(48,209,88,.18)">wie die Decke</span>';
+      if (S.loch > 0) h += relZeile(l, true);
+    } else {
+      h += '<div id="relativ"><div class="lab-h" style="margin-top:10px"><span>Von Loch 1</span></div>' + relZeile(l, false) + '<span class="mit">mit Wasserwaage</span></div>';
+      var pt = fmt(m.u) + ' cm ' + WAND_WORT[m.uBez] + ' · ' + fmt(m.v) + ' cm ' + BEZ_WORT[m.vBez];
+      var ue = ueberText(m.uUmgerechnet, m.vUmgerechnet);
+      h += '<div class="probe" id="probe">Gegenprobe mit dem Maßband: <b>' + esc(pt) + '</b>' + (ue ? '<span class="umg">umgerechnet über ' + esc(ue) + '</span>' : "") + '</div>';
+    }
+    // Umschalter nur mit Wandmaß
+    h += '<div class="umschalt" id="umschalt">';
+    var ander = l.W === "links" ? "rechts" : "links";
+    h += segHtml("anz-seite", [{ v: "gemessen", t: capital(WAND_WORT[l.W]), on: anzS !== "andere" }, { v: "andere", t: capital(WAND_WORT[ander]), on: anzS === "andere", aus: !um.seite }]);
+    if (!um.seite) h += '<p class="klein" id="grund-seite">' + um.seiteGrund + '</p>';
+    if (!dk) {
+      h += segHtml("anz-bezug", [{ v: "gemessen", t: capital(BEZ_WORT[l.V]), on: anzB !== "andere" }, { v: "andere", t: capital(l.V === "boden" ? BEZ_WORT.decke : BEZ_WORT.boden), on: anzB === "andere", aus: !um.bezug }]);
+      if (!um.bezug) h += '<p class="klein" id="grund-bezug">' + um.bezugGrund + '</p>';
+    }
+    h += '</div>';
+    var tp = BP.tippBohren(l.nr);
+    if (tp) h += '<div class="tipp" id="tipp">' + esc(tp) + '</div>';
+    h += '<button class="gross gruen" data-act="angezeichnet" id="btn-angezeichnet">Angezeichnet ✓</button>';
+    return h;
+  }
+  function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function relZeile(l, klein) {
+    var h = '<div class="rel">';
+    if (l.rechts !== 0) h += '<div class="num">' + fmt(Math.abs(l.rechts)) + '<small>cm</small><span class="wort">nach ' + (l.rechts > 0 ? "rechts" : "links") + '</span></div>';
+    if (l.oben !== 0) h += '<div class="num">' + fmt(Math.abs(l.oben)) + '<small>cm</small><span class="wort">nach ' + (l.oben > 0 ? "oben" : "unten") + '</span></div>';
+    if (klein) h = h.replace('<div class="rel">', '<div class="rel"><p class="klein" style="margin:0 0 4px">Von Loch 1:</p>');
+    return h + '</div>';
+  }
+
+  function sKontrolle() {
+    var er = ergebnis(); if (!er) return "";
+    var h = '<div class="titel-klein">Schritt 6 · Kontrolle</div><h1>Zum Nachmessen</h1><p class="sub">Miss diese Abstände zwischen den angezeichneten Punkten nach.</p>';
+    h += '<div class="karte wandkarte">' + Z.wandSkizze({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, W: 354, H: 190, modus: "kontrolle", ergebnis: er }) + '</div>';
+    h += '<div class="karte" id="kontrolle">';
+    er.kontrolle.forEach(function (k) {
+      if (k.art === "teil") h += '<div class="kontrollzeile"><span>Teil ' + k.t1 + ' ↔ ' + k.t2 + '</span> <span class="art">erstes Loch zu erstem Loch</span> <b>' + fmt(k.d) + ' cm</b></div>';
+      else h += '<div class="kontrollzeile"><span>Loch ' + k.a + ' ↔ ' + k.b + '</span> <span class="art">' + k.art + '</span> <b>' + fmt(k.d) + ' cm</b></div>';
+    });
+    h += '</div><button class="gross gruen" data-act="fertig-plan" id="btn-fertig">Fertig</button>';
+    return h;
+  }
+
+  // ---------- Bild für den Kunden ----------
+  function bestOk() { return !!(S.bestPlan && S.bestPlan.hash === planHash()); }
+  function sKunde() {
+    var t = S.teil, m = BP.abm(t), ok = bestOk();
+    var h = '<div class="titel-klein">Schritt 4</div><h1>Bild für den Kunden</h1><p class="sub" id="kunde-teil">' + esc(t.name) + ' · ' + fmt(m.b) + ' × ' + fmt(m.h) + ' cm</p>';
+    h += '<div class="karte wandkarte" id="kundenbild">' + Z.wandSkizze({ teil: t, wunsch: S.wunsch, wand: S.wand, W: 354, H: 320, modus: "kunde" }) + '</div>';
+    h += '<p class="text" id="wunschzeile" style="margin-top:10px">' + esc(BP.wunschText(S.wunsch, t.art)) + '</p>';
+    if (ok) {
+      h += '<p class="bestaetigt" id="bestaetigt">Bestätigt am ' + datumText(S.bestPlan.datum, S.bestPlan.uhr) + '</p>';
+      h += '<button class="gross orange" data-act="kunde-weiter" id="btn-weiter">Weiter</button>';
+    } else {
+      h += '<div class="karte" style="margin-top:12px"><div class="zeile"><div class="lab">Notiz (z. B. Raum)</div><input id="f-notiz" class="name" type="text" maxlength="' + BP.MAX_NOTIZ + '" value="' + esc(S.notiz) + '" placeholder="freiwillig" autocomplete="off" enterkeyhint="done"></div></div>';
+      h += '<button class="gross blau" data-act="kunde-ja" id="btn-ja">Kunde sagt Ja ✓</button>';
+      h += '<button class="link" data-act="kunde-ohne" id="btn-ohne">Ohne Bestätigung weiter</button>';
+    }
+    return h;
+  }
+  function kundeJa() {
+    var e = BP.neueBestaetigung(S.teil, S.wunsch, S.wand, jetzt(), S.notiz);
+    var datei = BP.bestaetigungenDatei(S.best, e);
+    S.best = datei.eintraege; window.bpMeld("bestaetigungen", datei);
+    S.bestPlan = { hash: planHash(), datum: e.datum, uhr: e.uhr };
+    S.notiz = ""; S.fokus = null;
+    render();
+  }
+  function sBestListe() {
+    var h = '<div class="titel-klein">Bestätigungen</div><h1>Kunde sagt Ja</h1><p class="sub">Diese Bilder hat ein Kunde bestätigt. Nur ansehen.</p>';
+    if (S.bestHinweis) h += '<div class="hinweis" id="hinweis-best">' + esc(S.bestHinweis) + '</div>';
+    h += '<div class="karte" id="best-liste">';
+    if (!S.best.length) h += '<div class="leer">Noch keine Bestätigung.</div>';
+    S.best.forEach(function (e) {
+      var a = e.datum.split("-");
+      h += '<div class="best-zeile"><b>' + a[2] + '.' + a[1] + '.' + a[0] + ' · ' + e.uhr + '</b> · ' + esc(e.teil) + ' · ' + esc(e.mass) + '<div class="s">' + esc(BP.wunschText(e.wunsch, e.art)) + (e.notiz ? ' · Notiz: ' + esc(e.notiz) : '') + '</div></div>';
+    });
+    return h + '</div>';
+  }
+
+  // ---------- Zeichnen ----------
+  function kopfHtml() {
+    var s = SCHRITT[S.screen] || 1, p = "";
+    for (var i = 1; i <= 6; i++) p += '<span class="p' + (i === s ? " jetzt" : (i < s ? " da" : "")) + '"></span>';
+    var zurueckOk = S.screen !== "teile";
+    return '<button class="zurueck" data-act="zurueck" aria-label="Zurück"' + (zurueckOk ? "" : " hidden") + '><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="punkte" aria-label="Schritt ' + s + ' von 6">' + p + '</div><div class="schritt">' + s + '/6</div>';
+  }
+  function tastenHtml() {
+    if (!S.fokus) return "";
+    var k = ["1", "2", "3", "del", "4", "5", "6", "fertig", "7", "8", "9", ",", "0"];
+    var t = '<div class="kz"><span>' + esc(feldName(S.fokus)) + '</span><span><b id="tasten-wert">' + esc(S.buf === "" ? "–" : S.buf) + '</b> cm</span></div><div class="raster">';
+    t += '<button class="t" data-k="1">1</button><button class="t" data-k="2">2</button><button class="t" data-k="3">3</button><button class="t loesch" data-k="del" aria-label="Löschen">⌫</button>';
+    t += '<button class="t" data-k="4">4</button><button class="t" data-k="5">5</button><button class="t" data-k="6">6</button><button class="t fertig" data-act="fertig">Fertig</button>';
+    t += '<button class="t" data-k="7">7</button><button class="t" data-k="8">8</button><button class="t" data-k="9">9</button>';
+    t += '<button class="t" data-k=",">,</button><button class="t null" data-k="0">0</button></div>';
+    void k; return t;
+  }
+  var inhalt, kopf, tasten, blatt;
+  function aufbau() {
+    app.innerHTML = '<header id="kopf"></header><main id="inhalt"></main><div id="tasten" role="group" aria-label="Zifferntasten"></div><div id="blatt" role="dialog" aria-modal="true"></div>';
+    kopf = document.getElementById("kopf"); inhalt = document.getElementById("inhalt"); tasten = document.getElementById("tasten"); blatt = document.getElementById("blatt");
+  }
+  function render(nachOben) {
+    if (!inhalt) aufbau();
+    var y = window.pageYOffset;
+    kopf.innerHTML = kopfHtml();
+    var fn = { teile: sTeile, bestliste: sBestListe, befest: sBefest, teil: sTeil, "reihe-basis": sReiheBasis, reihe: sReihe, wunsch: sWunsch, kunde: sKunde, absichern: sAbsichern, bohren: sBohren, kontrolle: sKontrolle }[S.screen];
+    inhalt.innerHTML = fn();
+    tasten.innerHTML = tastenHtml();
+    tasten.className = S.fokus ? "offen" : "";
+    inhalt.style.paddingBottom = S.fokus ? (tasten.offsetHeight + 28) + "px" : "";
+    renderBlatt();
+    if (nachOben) window.scrollTo(0, 0); else window.scrollTo(0, y);
+    if (S.fokus) sichtbarMachen();
+  }
+  function renderBlatt() {
+    if (!S.loeschen) { blatt.className = ""; blatt.innerHTML = ""; return; }
+    var t = S.teile.filter(function (x) { return x.id === S.loeschen; })[0];
+    blatt.className = "offen";
+    blatt.innerHTML = '<div class="box"><h3>Teil „' + esc(t ? t.name : "") + '“ löschen?</h3><p>Das Teil wird aus „Meine Teile“ entfernt. Das lässt sich nicht rückgängig machen.</p><button class="gross grau" data-act="loeschen-nein">Abbrechen</button><button class="gross orange" style="background:#ff453a;color:#fff" data-act="loeschen-ja">Löschen</button></div>';
+  }
+  function sichtbarMachen() {
+    var f = inhalt.querySelector(".feld.aktiv"); if (!f) return;
+    var r = f.getBoundingClientRect(), th = tasten.offsetHeight;
+    var v = document.getElementById("vorschau");
+    var oben = kopf.offsetHeight + (v ? v.offsetHeight + 8 : 0) + 8, unten = window.innerHeight - th - 8;
+    if (r.bottom > unten) window.scrollBy(0, r.bottom - unten + 12);
+    else if (r.top < oben) window.scrollBy(0, r.top - oben - 12);
+  }
+  function zumErstenFehler() {
+    var e = inhalt.querySelector(".fehler, .feld.fehl, .name.fehl"); if (!e) return;
+    var v = document.getElementById("vorschau");
+    var oben = kopf.offsetHeight + (v ? v.offsetHeight + 8 : 0) + 24;
+    window.scrollBy(0, e.getBoundingClientRect().top - oben);
+  }
+
+  // ---------- Bedienung ----------
+  function feldOeffnen(key) {
+    var v = feldGet(key);
+    S.fokus = key; S.buf = v === null ? "" : fmt(v); S.frisch = v !== null;
+    render();
+  }
+  function taste(k) {
+    if (!S.fokus) return;
+    if (k === "del") { S.frisch = false; S.buf = BP.taste(S.buf, "del"); }
+    else if (S.frisch) { S.buf = BP.taste("", k); S.frisch = false; }
+    else S.buf = BP.taste(S.buf, k);
+    feldSet(S.fokus, BP.parse(S.buf));
+    nachAenderung();
+    render();
+  }
+  function nachAenderung() { // Plan gemerkt halten (gebündelt)
+    if (PLAN_SCREENS.indexOf(S.screen) >= 0) speicherePlan(false);
+  }
+  function teilWeiter() {
+    S.fokus = null;
+    var r = BP.pruefeTeil(S.teil);
+    if (r.fehler) { S.zeigeFehler = true; render(); zumErstenFehler(); return; }
+    var t = clone(S.teil);
+    var i = -1; S.teile.forEach(function (x, j) { if (x.id === t.id) i = j; });
+    if (i >= 0) S.teile[i] = t; else S.teile.push(t);
+    S.neu = false; speichereTeile();
+    if (S.fuerReihe) { S.fuerReihe = false; S.teil = BP.neueReihe(t); S.neu = true; gehe("reihe"); return; }
+    if (S.wunschFuer !== t.id) { S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id; }
+    gehe("wunsch");
+  }
+  function reiheWeiter() {
+    S.fokus = null;
+    var r = BP.pruefeTeil(S.teil);
+    if (r.fehler) { S.zeigeFehler = true; render(); zumErstenFehler(); return; }
+    var t = clone(S.teil);
+    var i = -1; S.teile.forEach(function (x, j) { if (x.id === t.id) i = j; });
+    if (i >= 0) S.teile[i] = t; else S.teile.push(t);
+    S.neu = false; speichereTeile();
+    if (S.wunschFuer !== t.id) { S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id; }
+    gehe("wunsch");
+  }
+  function wunschWeiter() {
+    S.fokus = null;
+    var r = BP.pruefeWunsch(S.teil, S.wunsch, S.wand);
+    if (r.fehler) { S.zeigeFehler = true; render(); zumErstenFehler(); return; }
+    S.haken = [false, false, false]; S.erledigt = []; S.loch = 0; S.anz = { seite: "gemessen", bezug: "gemessen" };
+    gehe("kunde");
+  }
+  function ladeTeil(id, zumFormular) {
+    var t = S.teile.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    S.teil = clone(t); S.neu = false;
+    if (zumFormular) { S.hist = ["teile"]; S.screen = t.art === "reihe" ? "reihe" : "teil"; S.fokus = null; S.zeigeFehler = false; window.bpSpuelen(); render(true); return; }
+    S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id;
+    S.hist = ["teile"]; S.screen = "wunsch"; S.fokus = null; S.zeigeFehler = false; render(true); speicherePlan(true);
+  }
+  function planWeiter() {
+    var p = S.plan; if (!p) return;
+    S.teil = clone(p.teil); S.wunsch = clone(p.wunsch); S.wand = clone(p.wand); S.ausrichten = p.ausrichten; S.deckeL = p.deckeL; S.deckeR = p.deckeR;
+    S.zeigeWB = S.wand.b !== null; S.zeigeWH = S.wand.h !== null; S.neu = false; S.wunschFuer = S.teil.id;
+    S.hist = ["teile"]; S.screen = "wunsch"; S.fokus = null; S.zeigeFehler = false; render(true);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tk = ev.target.closest && ev.target.closest("[data-k]");
+    if (tk) { taste(tk.getAttribute("data-k")); return; }
+    var el = ev.target.closest && ev.target.closest("[data-act]"); if (!el) return;
+    var a = el.getAttribute("data-act"), v = el.getAttribute("data-v"), id = el.getAttribute("data-id");
+    if (el.disabled) return;
+    var t = S.teil, w = S.wunsch;
+    switch (a) {
+      case "zurueck": zurueck(); break;
+      case "feld": feldOeffnen(el.getAttribute("data-feld")); break;
+      case "fertig": S.fokus = null; S.buf = ""; render(); break;
+      case "neu": S.hist = []; gehe("befest"); break;
+      case "lade": ladeTeil(id, false); break;
+      case "aendern": ladeTeil(id, true); break;
+      case "loeschen": S.loeschen = id; renderBlatt(); break;
+      case "loeschen-nein": S.loeschen = null; renderBlatt(); break;
+      case "loeschen-ja": S.teile = S.teile.filter(function (x) { return x.id !== S.loeschen; }); S.loeschen = null; speichereTeile(); render(); break;
+      case "plan-weiter": planWeiter(); break;
+      case "art":
+        if (v === "reihe") { S.fuerReihe = false; S.teil = null; gehe("reihe-basis"); break; }
+        S.teil = BP.neuesTeil(v); S.neu = true; gehe("teil"); break;
+      case "aufh-muster": t.muster = v; S.fokus = null; render(); break;
+      case "variante": t.variante = v; S.fokus = null; render(); break;
+      case "plattelage": t.pMittig = v === "mittig"; S.fokus = null; render(); break;
+      case "loch-anz": t.lochAnz = Math.min(BP.MAX_KONSOLENLOECHER, Math.max(1, t.lochAnz + (+v))); S.fokus = null; render(); break;
+      case "reihe-anzahl": t.anzahl = Math.min(BP.MAX_REIHE, Math.max(2, t.anzahl + (+v))); S.fokus = null; render(); break;
+      case "reihe-neu": S.fuerReihe = true; gehe("befest"); break;
+      case "reihe-teil":
+        var basis = S.teile.filter(function (x) { return x.id === id; })[0]; if (!basis) break;
+        var alt = S.teil && S.teil.art === "reihe" ? S.teil : null;
+        S.teil = BP.neueReihe(basis);
+        if (alt) { S.teil.id = alt.id; S.teil.name = alt.name; S.teil.anzahl = alt.anzahl; S.teil.abstand = alt.abstand; } else S.neu = true;
+        S.fuerReihe = false; gehe("reihe"); break;
+      case "reihe-basis-aendern": gehe("reihe-basis"); break;
+      case "reihe-weiter": reiheWeiter(); break;
+      case "kunde-ja": kundeJa(); break;
+      case "kunde-ohne": case "kunde-weiter": gehe("absichern"); break;
+      case "best-liste": gehe("bestliste"); break;
+      case "muster": t.muster = v; if (v === "frei" && !t.frei.length) t.frei.push({ x: null, y: null }); S.fokus = null; render(); break;
+      case "sicht": t.sicht = v; S.fokus = null; render(); break;
+      case "schiene-lage": t.mittig = v === "mittig"; S.fokus = null; render(); break;
+      case "anzahl": t.anzahl = Math.min(BP.MAX_SCHRAUBEN, Math.max(1, t.anzahl + (+v))); S.fokus = null; render(); break;
+      case "frei-neu": t.frei.push({ x: null, y: null }); render(); break;
+      case "frei-weg": t.frei.splice(+v, 1); S.fokus = null; render(); break;
+      case "teil-weiter": teilWeiter(); break;
+      case "hkante": w.hKante = v; nachAenderung(); render(); break;
+      case "hbezug": w.hBezug = v; nachAenderung(); render(); break;
+      case "skante": w.sKante = v; nachAenderung(); render(); break;
+      case "sbezug": w.sBezug = v; nachAenderung(); render(); break;
+      case "mittig": w.mittig = !w.mittig; if (w.mittig) S.zeigeWB = true; S.fokus = null; nachAenderung(); render(); break;
+      case "wand-b": S.zeigeWB = true; feldOeffnen("wand.b"); break;
+      case "wand-h": S.zeigeWH = true; feldOeffnen("wand.h"); break;
+      case "wunsch-weiter": wunschWeiter(); break;
+      case "haken": S.haken[+v] = !S.haken[+v]; render(); break;
+      case "ausrichten": S.ausrichten = v; S.fokus = null; nachAenderung(); render(); break;
+      case "absichern-weiter": S.fokus = null; S.loch = 0; S.erledigt = []; S.anz = { seite: "gemessen", bezug: "gemessen" }; gehe("bohren"); break;
+      case "anz-seite": if (BP.umschalter(S.wand).seite) { S.anz.seite = v; render(); } break;
+      case "anz-bezug": if (BP.umschalter(S.wand).bezug) { S.anz.bezug = v; render(); } break;
+      case "angezeichnet":
+        S.erledigt[S.loch] = true;
+        if (S.loch + 1 < ergebnis().loecher.length) { S.loch++; render(true); } else { S.screen = "kontrolle"; render(true); }
+        break;
+      case "fertig-plan": loschePlan(); S.teil = null; S.wunschFuer = null; S.hist = []; S.screen = "teile"; S.erledigt = []; S.loch = 0; render(true); break;
+    }
+  }, false);
+
+  document.addEventListener("input", function (ev) {
+    if (ev.target && ev.target.id === "f-name" && S.teil) { S.teil.name = ev.target.value.replace(/[\r\n]+/g, " ").slice(0, BP.MAX_NAME); }
+    if (ev.target && ev.target.id === "f-notiz") { S.notiz = ev.target.value.replace(/[\r\n]+/g, " ").slice(0, BP.MAX_NOTIZ); }
+  });
+  document.addEventListener("focusin", function (ev) {
+    if (ev.target && (ev.target.id === "f-name" || ev.target.id === "f-notiz")) {
+      if (S.fokus) { S.fokus = null; S.buf = ""; tasten.className = ""; tasten.innerHTML = ""; inhalt.style.paddingBottom = ""; }
+      var el = ev.target; setTimeout(function () { try { el.scrollIntoView({ block: "center" }); } catch (e) { /* nichts */ } }, 250);
+    }
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target && (ev.target.id === "f-name" || ev.target.id === "f-notiz")) ev.target.blur(); });
+
+  // ---------- Start ----------
+  ladeStart();
+  render(true);
+  try { window.bpLog("Seite gezeichnet " + window.innerWidth + "x" + window.innerHeight + ", Kinder von #app: " + app.children.length + ", Teile: " + S.teile.length); } catch (e) { /* nichts */ }
+  window.BPUI = { S: S, render: render, ergebnis: ergebnis, planHash: planHash };
+})();
+</script>
+</body>
+</html>
