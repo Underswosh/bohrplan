@@ -5,16 +5,24 @@ var CACHE = "bohrplan-f2-45b1deafcf";
 var DATEIEN = ["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 
 // Alle Dateien der App holen und ablegen (beim Installieren und wenn der Cache geleert wurde).
+// Netzfehler brechen ab. Klemmt nur der Speicher des Geräts, geht es trotzdem weiter: sonst bliebe eine kaputte alte Fassung für immer aktiv.
 function ablegen() {
-  return caches.open(CACHE).then(function (cache) {
-    return Promise.all(DATEIEN.map(function (d) {
-      return fetch(new Request(d, { cache: "reload" })).then(function (r) {
-        if (!r || !r.ok) throw new Error("Datei nicht ladbar: " + d);
-        return cache.put(d, r);
-      });
-    })).then(function () {
-      return cache.match("index.html").then(notSchreiben).catch(function () {});   // ohne Notkopie läuft die App trotzdem
+  return Promise.all(DATEIEN.map(function (d) {
+    return fetch(new Request(d, { cache: "reload" })).then(function (r) {
+      if (!r || !r.ok) throw new Error("Datei nicht ladbar: " + d);
+      var seite = d === "index.html" ? r.clone() : null;
+      return Promise.all([
+        frist(function () { return caches.open(CACHE).then(function (cache) { return cache.put(d, r); }); }, 5000).catch(function () {}),
+        seite ? notSchreiben(seite).catch(function () {}) : null
+      ]);
     });
+  }));
+}
+// Speicherzugriff mit Zeitgrenze: ein hängender Speicher darf die App nie aufhalten.
+function frist(tun, ms) {
+  return new Promise(function (ok, nein) {
+    setTimeout(function () { nein(new Error("Speicher antwortet nicht")); }, ms);
+    Promise.resolve().then(tun).then(ok, nein);
   });
 }
 
@@ -68,9 +76,9 @@ self.addEventListener("install", function (event) {
 
 self.addEventListener("activate", function (event) {
   event.waitUntil(
-    caches.keys().then(function (namen) {
+    frist(function () { return caches.keys(); }, 3000).then(function (namen) {
       return Promise.all(namen.filter(function (n) { return /^bohrplan-/.test(n) && n !== CACHE; }).map(function (n) { return caches.delete(n); }));
-    }).then(function () { return self.clients.claim(); })
+    }).catch(function () {}).then(function () { return self.clients.claim(); })
   );
 });
 
@@ -102,12 +110,14 @@ function ausNetz(req) {
 
 // Aus dem Cache lesen; jede Seitenadresse der App öffnet die App. Nichts da oder Cache gestört: null.
 function ausCache(req) {
-  return caches.open(CACHE).then(function (cache) {
-    return cache.match(req, { ignoreSearch: true }).then(function (treffer) {
-      if (treffer || req.mode !== "navigate") return treffer || null;
-      return cache.match("index.html").then(function (seite) { return seite || null; });
+  return frist(function () {
+    return caches.open(CACHE).then(function (cache) {
+      return cache.match(req, { ignoreSearch: true }).then(function (treffer) {
+        if (treffer || req.mode !== "navigate") return treffer || null;
+        return cache.match("index.html").then(function (seite) { return seite || null; });
+      });
     });
-  }).catch(function () { return null; }).then(function (treffer) {
+  }, 3000).catch(function () { return null; }).then(function (treffer) {
     if (treffer || req.mode !== "navigate") return treffer;
     return notLesen().then(function (k) { return k ? alsSeite(k.html) : null; });
   });
