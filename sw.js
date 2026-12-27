@@ -12,8 +12,52 @@ function ablegen() {
         if (!r || !r.ok) throw new Error("Datei nicht ladbar: " + d);
         return cache.put(d, r);
       });
-    }));
+    })).then(function () {
+      return cache.match("index.html").then(notSchreiben).catch(function () {});   // ohne Notkopie läuft die App trotzdem
+    });
   });
+}
+
+// Notkopie: die Seite (index.html, enthält die ganze App) liegt zusätzlich in IndexedDB, einem zweiten, getrennten Speicher.
+// Ist der Cache weg, öffnet die App damit auch ohne Netz. Fehler hier dürfen die App nie stören.
+var NOTKOPIE = "bohrplan-notkopie";
+function notSpeicher(modus, tun) {
+  return new Promise(function (ok, nein) {
+    setTimeout(function () { nein(new Error("Notkopie antwortet nicht")); }, 3000);   // hängt der Speicher, geht es ohne ihn weiter
+    var auf = indexedDB.open(NOTKOPIE, 1);
+    auf.onupgradeneeded = function () { auf.result.createObjectStore("seite"); };
+    auf.onerror = function () { nein(auf.error); };
+    auf.onsuccess = function () {
+      var db = auf.result;
+      try {
+        var tx = db.transaction("seite", modus), anfrage = tun(tx.objectStore("seite"));
+        tx.oncomplete = function () { db.close(); ok(anfrage.result); };
+        tx.onabort = tx.onerror = function () { db.close(); nein(tx.error); };
+      } catch (e) { db.close(); nein(e); }
+    };
+  });
+}
+function notLesen() {
+  return notSpeicher("readonly", function (s) { return s.get("index"); }).catch(function () { return null; }).then(function (k) { return k && k.html ? k : null; });
+}
+function notSchreiben(antwort) {
+  return antwort.text().then(function (html) {
+    return notSpeicher("readwrite", function (s) { return s.put({ fassung: CACHE, html: html }, "index"); });
+  });
+}
+function alsSeite(html) {
+  return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+// Bei jedem Öffnen: fehlt eine der beiden Kopien, wird sie aus der anderen wiederhergestellt (geht ohne Netz).
+function kopienPflegen() {
+  return caches.open(CACHE).then(function (cache) {
+    return Promise.all([cache.match("index.html"), notLesen()]).then(function (k) {
+      if (k[0] && (!k[1] || k[1].fassung !== CACHE)) return notSchreiben(k[0]);
+      if (!k[0]) return ablegen().catch(function () {
+        if (k[1] && k[1].fassung === CACHE) return Promise.all([cache.put("./", alsSeite(k[1].html)), cache.put("index.html", alsSeite(k[1].html))]);
+      });
+    });
+  }).catch(function () {});
 }
 
 self.addEventListener("install", function (event) {
@@ -37,6 +81,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;   // nichts Fremdes anfassen
   event.respondWith(
     ausCache(req).then(function (treffer) {
+      if (req.mode === "navigate" && treffer) { event.waitUntil(kopienPflegen()); return treffer; }
       if (treffer) return treffer;
       // Nichts abgelegt (das Gerät darf den Cache jederzeit leeren): aus dem Netz holen und wieder ablegen.
       return ausNetz(req.mode === "navigate" ? new Request("index.html", { cache: "reload" }) : req).then(function (r) {
@@ -62,7 +107,10 @@ function ausCache(req) {
       if (treffer || req.mode !== "navigate") return treffer || null;
       return cache.match("index.html").then(function (seite) { return seite || null; });
     });
-  }).catch(function () { return null; });
+  }).catch(function () { return null; }).then(function (treffer) {
+    if (treffer || req.mode !== "navigate") return treffer;
+    return notLesen().then(function (k) { return k ? alsSeite(k.html) : null; });
+  });
 }
 
 // Cache leer und kein Netz: verständlicher Hinweis statt der Safari-Fehlerseite.
