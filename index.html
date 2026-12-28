@@ -3,206 +3,344 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Bohrplan">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>Bohrplan</title>
 <style>
 :root{
-  --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --card3:#3a3a3c; --line:#38383a;
-  --text:#fff; --dim:#8e8e93; --soft:#d1d1d6;
-  --orange:#ff9f0a; --blue:#0a84ff; --green:#30d158; --red:#ff453a;
-  --kopf:calc(54px + env(safe-area-inset-top));
+  color-scheme:light dark;
+  --bg:#f2f2f7; --card:#ffffff; --card2:#e9e9ee; --card3:#d1d1d6; --line:#c6c6c8;
+  --text:#000000; --dim:#6c6c70; --soft:#3a3a3c;
+  --orange:#ff9500; --orange-text:#a64d00; --orange-tint:rgba(255,149,0,.16); --auf-orange:#000000;
+  --blue:#007aff; --green:#34c759; --green-text:#1d7a34; --red:#ff3b30; --red-text:#c4261d;
+  --hinweis-bg:rgba(255,149,0,.16); --hinweis-text:#6b3300; --rot-bg:rgba(255,59,48,.12);
+  --svgbg:#f2f2f7; --wand-fuell:#e5e5ea; --teil-fuell:rgba(0,0,0,.06); --teil-rand:#6c6c70; --loch-leer:rgba(0,0,0,.08); --grau-loch:#aeaeb2; --tick:rgba(60,60,67,.35);
+  --taste:#ffffff; --taste-druck:#d1d1d6; --tasten-bg:rgba(209,211,217,.97); --taste-rand:#c6c6c8; --blatt-schleier:rgba(0,0,0,.35);
+  --kopf:calc(64px + env(safe-area-inset-top));
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --card3:#3a3a3c; --line:#38383a;
+    --text:#ffffff; --dim:#98989f; --soft:#d1d1d6;
+    --orange:#ff9f0a; --orange-text:#ff9f0a; --orange-tint:rgba(255,159,10,.18); --auf-orange:#000000;
+    --blue:#0a84ff; --green:#30d158; --green-text:#30d158; --red:#ff453a; --red-text:#ff6961;
+    --hinweis-bg:rgba(255,159,10,.14); --hinweis-text:#ffd08a; --rot-bg:rgba(255,69,58,.16);
+    --svgbg:#232326; --wand-fuell:#2a2a2d; --teil-fuell:rgba(255,255,255,.13); --teil-rand:#d1d1d6; --loch-leer:rgba(0,0,0,.35); --grau-loch:#48484a; --tick:rgba(235,235,245,.4);
+    --taste:#4a4a4c; --taste-druck:#6a6a6c; --tasten-bg:rgba(28,28,30,.97); --taste-rand:#3a3a3c; --blatt-schleier:rgba(0,0,0,.6);
+  }
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overscroll-behavior-y:none}
+html{background:var(--bg);-webkit-text-size-adjust:100%;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:17px;-webkit-font-smoothing:antialiased;min-height:100vh;overscroll-behavior-y:none;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
 input{font:inherit;color:inherit}
-#app{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
+#app{max-width:560px;margin:0 auto;min-height:100vh;position:relative;overflow-x:clip}
 .laed{padding:calc(env(safe-area-inset-top) + 40px) 20px;color:var(--text);font-size:17px}
 
-/* Kopf: Zurück-Pfeil und Fortschrittspunkte */
-#kopf{position:sticky;top:0;z-index:20;height:var(--kopf);padding:env(safe-area-inset-top) 8px 0;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;background:linear-gradient(#000 78%,rgba(0,0,0,0))}
-#kopf .zurueck{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--orange)}
-#kopf .zurueck:active{background:var(--card)}
+/* Kopf: Zurück, "2 von 6", Teilen; darunter das Maßband als Fortschritt */
+#kopf{position:sticky;top:0;z-index:20;height:var(--kopf);padding:env(safe-area-inset-top) 10px 0;display:grid;grid-template-columns:96px 1fr 96px;grid-template-rows:44px 20px;align-items:center;background:linear-gradient(var(--bg) 82%,transparent)}
+#kopf .zurueck{height:44px;min-width:44px;border-radius:22px;display:flex;align-items:center;gap:2px;color:var(--orange-text);font-size:17px;padding:0 8px 0 4px}
+#kopf .zurueck svg{width:14px;height:22px;flex:none}
+#kopf .zurueck:active{background:var(--card2)}
 #kopf .zurueck[hidden]{visibility:hidden;display:flex}
-#kopf .punkte{display:flex;gap:9px;justify-content:center;align-items:center}
-#kopf .p{width:9px;height:9px;border-radius:5px;background:#48484a}
-#kopf .p.da{background:var(--orange)}
-#kopf .p.jetzt{width:26px;background:var(--orange)}
-#kopf .schritt{font-size:13px;color:var(--dim);text-align:right;padding-right:8px;font-weight:600}
+#kopf .schritt{font-size:15px;color:var(--dim);text-align:center;font-weight:600;grid-column:2;grid-row:1}
+#kopf .teilen{grid-column:3;grid-row:1;justify-self:end;width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--orange-text)}
+#kopf .teilen:active{background:var(--card2)}
+#kopf .teilen svg{width:24px;height:24px}
+#kopf .punkte{grid-column:1/-1;grid-row:2;display:flex;gap:4px;padding:0 6px;align-items:flex-end}
+#kopf .p{flex:1;height:10px;border-radius:3px;background-color:var(--card2);background-image:linear-gradient(90deg,var(--tick) 1px,transparent 1px);background-size:6px 6px;background-repeat:repeat-x;background-position:0 100%}
+#kopf .p.da{background-color:var(--orange);background-image:linear-gradient(90deg,rgba(0,0,0,.35) 1px,transparent 1px)}
+#kopf .p.jetzt{background-color:var(--orange);background-image:linear-gradient(90deg,rgba(0,0,0,.35) 1px,transparent 1px);box-shadow:0 0 0 2px var(--orange-tint)}
 #inhalt{padding:2px 16px calc(28px + env(safe-area-inset-bottom))}
-.titel-klein{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--orange);text-transform:uppercase}
-h1{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
-.sub{font-size:16px;color:var(--dim);margin-top:6px;line-height:1.35}
-.karte{background:var(--card);border-radius:22px;margin-top:14px;padding:16px}
-.karte h2{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.karte h2 .n{width:24px;height:24px;border-radius:50%;background:var(--card3);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:0}
-.karte.blau h2 .n{background:var(--blue)}
-p.text{font-size:15px;line-height:1.4;color:var(--soft)}
+#inhalt.vor{animation:ein-vor .34s cubic-bezier(.2,.8,.2,1)}
+#inhalt.zurueck{animation:ein-zurueck .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes ein-vor{from{opacity:.5;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes ein-zurueck{from{opacity:.5;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.titel-klein{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:4px;text-wrap:balance}
+.sub{font-size:17px;color:var(--dim);margin-top:8px;line-height:1.35}
+.karte{background:var(--card);border-radius:12px;margin-top:16px;padding:16px}
+.karte h2{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.karte h2 .n{width:24px;height:24px;border-radius:50%;background:var(--card3);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:0}
+.karte.blau h2 .n{background:var(--orange);color:var(--auf-orange)}
+p.text{font-size:17px;line-height:1.4;color:var(--soft)}
 p.klein{font-size:13px;line-height:1.35;color:var(--dim);margin-top:6px}
+
+/* Gruppen wie in den iPhone-Einstellungen */
+.gruppe{background:var(--card);border-radius:12px;margin-top:16px;overflow:hidden}
+.zelle{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;min-height:52px;position:relative;font-size:17px;text-align:left}
+.zelle+.zelle::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:.5px solid var(--line)}
+.zelle.ohne+.zelle.ohne::before{left:16px}
+button.zelle:active{background:var(--card2)}
+.zelle .x{flex:1;min-width:0;line-height:1.25}
+.zelle .x small{display:block;color:var(--dim);font-size:13px;margin-top:2px;line-height:1.3}
+.zelle .wert-r{color:var(--dim);font-size:17px}
+.zelle .pfeil{width:8px;height:14px;color:var(--dim);flex:none;opacity:.7}
+.zelle.sel .haken-r{opacity:1}
+.sym{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+.sym svg{width:20px;height:20px}
+.sym.b-orange{background:#ff9500}.sym.b-blau{background:#007aff}.sym.b-gruen{background:#34c759}.sym.b-indigo{background:#5856d6}.sym.b-grau{background:#8e8e93}.sym.b-teal{background:#30b0c7}.sym.b-rot{background:#ff3b30}.sym.b-braun{background:#a2845e}
+.haken-r{width:22px;height:22px;color:var(--orange-text);opacity:0;flex:none}
+.mehr-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:22px;color:var(--dim);font-size:15px;font-weight:500}
+.mehr-link:active{color:var(--text)}
 
 /* Meine Teile */
 .liste{padding:4px 0 0;overflow:hidden}
-.teilzeile{display:flex;align-items:center;border-top:1px solid var(--line)}
+.teilzeile{display:flex;align-items:center;border-top:.5px solid var(--line)}
 .teilzeile:first-child{border-top:0}
 .teilknopf{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 6px 12px 14px;min-height:64px}
 .teilknopf:active{background:var(--card2)}
 .teilknopf svg{width:52px;height:34px;flex:none}
-.teilknopf .t{font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teilknopf .t{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .teilknopf .s{font-size:13px;color:var(--dim);margin-top:2px}
 .ikon{width:46px;height:56px;display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none}
-.ikon:active{color:#fff}
-.ikon.rot{color:#ff6961}
-.neu{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;border-top:1px solid var(--line);color:var(--orange);font-size:17px;font-weight:700;width:100%}
-.leer{padding:22px 16px;color:var(--dim);font-size:15px;line-height:1.4}
-.weiter-plan{display:block;width:100%;margin-top:14px;background:rgba(10,132,255,.16);border-radius:18px;padding:14px 16px;color:#6cb6ff;font-size:16px;font-weight:700;min-height:56px}
+.ikon:active{color:var(--text)}
+.ikon.rot{color:var(--red-text)}
+.neu svg{width:18px;height:18px;flex:none}
+.neu{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;border-top:.5px solid var(--line);color:var(--orange-text);font-size:17px;font-weight:600;width:100%}
+.leer{padding:22px 16px;color:var(--dim);font-size:17px;line-height:1.4}
+.weiter-plan{display:block;width:100%;margin-top:16px;background:var(--orange-tint);border-radius:12px;padding:14px 16px;color:var(--orange-text);font-size:17px;font-weight:600;min-height:56px}
 .weiter-plan span{display:block;font-size:13px;font-weight:500;color:var(--dim);margin-top:2px}
-.hinweis{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,159,10,.14);color:#ffd08a;font-size:14px;font-weight:600;line-height:1.35}
-.hinweis.rot{background:rgba(255,69,58,.16);color:#ff9b94}
+.hinweis{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--hinweis-bg);color:var(--hinweis-text);font-size:17px;font-weight:600;line-height:1.35}
+.hinweis.rot{background:var(--rot-bg);color:var(--red-text)}
 
 /* Kacheln */
 .kacheln{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kachel{background:var(--card2);border-radius:16px;padding:14px 8px 12px;text-align:center;min-height:118px;position:relative}
+.kachel{background:var(--card2);border-radius:12px;padding:14px 8px 12px;text-align:center;min-height:118px;position:relative}
 .kachel.on{outline:2px solid var(--orange)}
 .kachel svg{width:64px;height:44px;display:block;margin:0 auto 8px}
-.kachel b{display:block;font-size:16px;font-weight:700}
+.kachel b{display:block;font-size:17px;font-weight:600}
 .kachel span{display:block;font-size:13px;color:var(--dim);margin-top:3px}
 .kachel.aus{opacity:.42}
-.kachel.aus .bald{display:inline-block;margin-top:5px;font-size:13px;font-weight:700;color:var(--dim);background:rgba(255,255,255,.08);border-radius:8px;padding:1px 8px}
+.kachel.aus .bald{display:inline-block;margin-top:5px;font-size:13px;font-weight:700;color:var(--dim);background:var(--card3);border-radius:8px;padding:1px 8px}
 .kachel.klein{min-height:92px;padding:10px 6px}
 .kachel.klein svg{width:56px;height:38px;margin-bottom:5px}
+.kachel.klein b{font-size:15px}
 
 /* Zeilen mit Maßfeldern */
-.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:4px 0;border-top:1px solid var(--line)}
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:4px 0;border-top:.5px solid var(--line)}
 .zeile:first-of-type{border-top:0}
-.zeile label,.zeile .lab{font-size:16px;color:var(--soft);flex:1;line-height:1.25}
-.feld{min-width:124px;min-height:48px;padding:6px 14px;border-radius:12px;background:var(--card2);display:flex;align-items:baseline;justify-content:flex-end;gap:5px;border:2px solid transparent}
-.feld .wert{font-size:24px;font-weight:700;letter-spacing:-.01em}
-.feld .wert.leer{color:#636366}
+.zeile label,.zeile .lab{font-size:17px;color:var(--text);flex:1;line-height:1.25}
+.feld{min-width:124px;min-height:48px;padding:6px 14px;border-radius:10px;background:var(--card2);display:flex;align-items:baseline;justify-content:flex-end;gap:5px;border:2px solid transparent}
+.feld .wert{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.feld .wert.leer{color:var(--dim);opacity:.6;padding:0}
 .feld small{font-size:15px;color:var(--dim);font-weight:600}
 .feld.aktiv{border-color:var(--orange)}
 .feld.aktiv .wert::after{content:"";display:inline-block;width:2px;height:22px;background:var(--orange);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(2) infinite}
 .feld.fehl{border-color:var(--red)}
 @keyframes blink{50%{opacity:0}}
-.name{width:62%;min-height:48px;padding:6px 14px;border-radius:12px;background:var(--card2);border:2px solid transparent;font-size:20px;font-weight:700;text-align:right;outline:none}
+.name{width:62%;min-height:48px;padding:6px 14px;border-radius:10px;background:var(--card2);border:2px solid transparent;font-size:20px;font-weight:600;text-align:right;outline:none}
 .name:focus{border-color:var(--orange)}
 .name.fehl{border-color:var(--red)}
-.fehler{color:var(--red);font-size:14px;font-weight:600;line-height:1.3;padding:0 2px 8px;text-align:right}
+.fehler{color:var(--red-text);font-size:15px;font-weight:600;line-height:1.3;padding:0 2px 8px;text-align:right}
 .fehler.links{text-align:left}
 
-/* Schalter */
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:12px;padding:3px;gap:2px;margin-top:10px}
-.seg button{min-height:44px;padding:6px 8px;border-radius:10px;font-size:15px;font-weight:600;color:var(--dim);text-align:center;line-height:1.15}
-.seg button.on{background:#636366;color:#fff}
-.seg.gruen button.on{background:var(--green);color:#000}
-.seg.blau button.on{background:var(--blue);color:#fff}
+/* Segment-Schalter */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:9px;padding:2px;gap:2px;margin-top:12px}
+.seg button{min-height:44px;padding:6px 8px;border-radius:7px;font-size:15px;font-weight:500;color:var(--text);text-align:center;line-height:1.15}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.seg.gruen button.on,.seg.blau button.on{background:var(--card);color:var(--text)}
 .seg button:disabled,.seg button.aus{opacity:.38}
 .seg.zwei{margin-top:0}
-.frage{font-size:16px;color:var(--soft);line-height:1.3;margin-top:4px}
+.frage{font-size:17px;color:var(--soft);line-height:1.3;margin-top:4px}
 
 /* Wunsch */
-.vorschau{position:sticky;top:var(--kopf);z-index:10;background:var(--card);border-radius:18px;padding:6px;margin-top:8px;box-shadow:0 8px 14px -8px #000}
-.vorschau svg{display:block;width:100%;height:auto;border-radius:12px;background:#232326}
-.satz-k{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin:14px 0 8px}
+.vorschau{position:sticky;top:var(--kopf);z-index:10;background:var(--card);border-radius:12px;padding:6px;margin-top:8px;box-shadow:0 8px 14px -10px rgba(0,0,0,.35)}
+.vorschau svg{display:block;width:100%;height:auto;border-radius:8px;background:var(--svgbg)}
 .satz{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.satz .feld{background:var(--blue);min-width:112px}
-.satz .feld.fehl{border-color:var(--red)}
-.satz .feld small{color:rgba(255,255,255,.8)}
+.satz .feld{min-width:112px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{min-height:44px;padding:0 14px;border-radius:12px;background:rgba(10,132,255,.2);color:#6cb6ff;font-size:15px;font-weight:700;display:flex;align-items:center}
-.chip.on{background:var(--blue);color:#fff}
+.chip{min-height:44px;padding:0 14px;border-radius:10px;background:var(--orange-tint);color:var(--orange-text);font-size:15px;font-weight:600;display:flex;align-items:center}
+.chip.on{background:var(--orange);color:var(--auf-orange)}
 .chip.aus{opacity:.38}
-.schnell{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;margin-top:10px;border-radius:12px;background:rgba(10,132,255,.2);color:#6cb6ff;font-size:16px;font-weight:700}
-.schnell.on{background:var(--blue);color:#fff}
-.plus{display:flex;align-items:center;min-height:48px;color:var(--orange);font-size:16px;font-weight:700;padding:0 2px}
+.schnell{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;margin-top:10px;border-radius:10px;background:var(--orange-tint);color:var(--orange-text);font-size:17px;font-weight:600}
+.schnell.on{background:var(--orange);color:var(--auf-orange)}
+.schnell svg{width:18px;height:18px}
+.plus{display:flex;align-items:center;gap:6px;min-height:48px;color:var(--orange-text);font-size:17px;font-weight:600;padding:0 2px}
+.plus svg{width:16px;height:16px}
 .stepper{display:flex;align-items:center;gap:6px}
-.stepper button{width:48px;height:48px;border-radius:12px;background:var(--card2);font-size:26px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center}
+.stepper button{width:48px;height:48px;border-radius:10px;background:var(--card2);font-size:26px;font-weight:500;text-align:center;display:flex;align-items:center;justify-content:center}
 .stepper button:disabled{opacity:.35}
 .stepper b{min-width:36px;text-align:center;font-size:24px}
 
 /* Absichern */
-.haken{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 6px;width:100%;border-top:1px solid var(--line);font-size:18px;font-weight:600}
+.haken{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 6px;width:100%;border-top:.5px solid var(--line);font-size:17px;font-weight:600}
 .haken:first-child{border-top:0}
-.haken i{width:34px;height:34px;border-radius:50%;border:2.5px solid #636366;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:transparent;font-size:19px}
+.haken i{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--card3);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;color:transparent}
+.haken i svg{width:20px;height:20px}
 .haken.on i{background:var(--green);border-color:var(--green);color:#000}
-.tipp{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,159,10,.14);color:#ffd08a;font-size:15px;font-weight:600;line-height:1.35}
-.diff{font-size:14px;color:var(--dim);margin-top:6px}
+.haken.on i svg{animation:hopp .4s cubic-bezier(.3,1.6,.5,1)}
+.tipp{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--hinweis-bg);color:var(--hinweis-text);font-size:17px;font-weight:600;line-height:1.35}
+.diff{font-size:15px;color:var(--dim);margin-top:6px}
+@keyframes hopp{0%{transform:scale(.2) translateY(6px);opacity:0}60%{transform:scale(1.25) translateY(-5px);opacity:1}100%{transform:none;opacity:1}}
 
 /* Knöpfe */
-.gross{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:16px;font-size:18px;font-weight:700;margin-top:16px;padding:0 16px;text-align:center}
-.gross.orange{background:var(--orange);color:#000}
+.gross{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:14px;font-size:17px;font-weight:600;margin-top:16px;padding:0 16px;text-align:center}
+.gross svg{width:20px;height:20px;flex:none}
+.gross.orange{background:var(--orange);color:var(--auf-orange)}
 .gross.gruen{background:var(--green);color:#000}
-.gross.blau{background:var(--blue);color:#fff}
-.gross.grau{background:var(--card2);color:#fff}
-.gross:disabled{background:var(--card2);color:#636366}
+.gross.blau{background:var(--orange);color:var(--auf-orange)}
+.gross.grau{background:var(--card2);color:var(--text)}
+.gross.rot{background:var(--red);color:#fff}
+.gross:disabled{background:var(--card2);color:var(--dim);opacity:.8}
 .gross:active:not(:disabled){filter:brightness(.88)}
-.sperrgrund{font-size:14px;color:var(--dim);margin-top:8px;text-align:center}
+.gross.hopp svg{animation:hopp .4s cubic-bezier(.3,1.6,.5,1)}
+.zwei-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kacheln.wand .kachel{min-height:64px;display:flex;align-items:center;justify-content:center;padding:8px 6px}
+.kacheln.wand .kachel:last-child:nth-child(odd){grid-column:1/-1}
+.schalter{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:0 4px;border-top:.5px solid var(--line);font-size:17px;font-weight:500}
+.schalter i{width:51px;height:31px;border-radius:16px;background:var(--card3);position:relative;flex:none}
+.schalter i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.schalter.on i{background:var(--green)}
+.schalter.on i::after{left:22px}
+.aufklapp{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;font-size:17px;font-weight:600;color:var(--text)}
+.aufklapp i{font-style:normal;color:var(--orange-text);width:32px;display:flex;justify-content:center}
+.aufklapp i svg{width:18px;height:18px}
+.bohre-n{font-size:17px;font-weight:600;color:var(--soft);margin:6px 0 4px}
+.sperrgrund{font-size:15px;color:var(--dim);margin-top:8px;text-align:center}
 
 /* Bohren */
 .wandkarte{padding:6px;margin-top:10px}
-.wandkarte svg{display:block;width:100%;height:auto;border-radius:14px;background:#232326}
-.lab-h{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.lab-h em{font-style:normal;color:var(--orange)}
+.wandkarte svg{display:block;width:100%;height:auto;border-radius:8px;background:var(--svgbg)}
+.lab-h{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lab-h em{font-style:normal;color:var(--orange-text)}
 .gross-zahlen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
-.zz .num{font-size:clamp(44px,16vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.zz .num{font-size:clamp(44px,16vw,68px);font-weight:700;letter-spacing:-.03em;line-height:1;white-space:nowrap}
 .zz .num.m{font-size:clamp(34px,12vw,52px)}
 .zz .num.l{font-size:clamp(26px,9vw,40px)}
 .zz .num small{font-size:20px;font-weight:600;color:var(--dim);margin-left:3px;letter-spacing:0}
-.zz .von{font-size:15px;font-weight:700;color:var(--orange);margin-top:6px;line-height:1.25}
-.zz .umg{display:inline-block;margin-top:5px;font-size:13px;font-weight:700;color:#6cb6ff;background:rgba(10,132,255,.18);border-radius:8px;padding:2px 8px}
+.zz .von{font-size:15px;font-weight:600;color:var(--orange-text);margin-top:6px;line-height:1.25}
+.zz .umg{display:inline-block;margin-top:5px;font-size:13px;font-weight:600;color:var(--dim);background:var(--card2);border-radius:8px;padding:2px 8px}
 .rel{margin-top:12px}
-.rel .num{font-size:clamp(40px,14vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.rel .num{font-size:clamp(40px,14vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
 .rel .num small{font-size:20px;font-weight:600;color:var(--dim);margin:0 6px 0 3px;letter-spacing:0}
-.rel .wort{font-size:clamp(22px,7vw,30px);font-weight:800;color:var(--orange);letter-spacing:-.01em}
-.mit{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700;background:rgba(48,209,88,.18);color:var(--green);border-radius:10px;padding:5px 12px}
-.probe{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card2);font-size:15px;color:var(--soft);line-height:1.4}
-.probe b{color:#fff}
-.probe .umg{display:block;color:#6cb6ff;font-size:13px;font-weight:600;margin-top:3px}
+.rel .wort{font-size:clamp(22px,7vw,30px);font-weight:700;color:var(--orange-text);letter-spacing:-.01em}
+.mit{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:15px;font-weight:600;background:rgba(52,199,89,.2);color:var(--green-text);border-radius:10px;padding:5px 12px}
+.probe{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:17px;color:var(--soft);line-height:1.4}
+.probe b{color:var(--text)}
+.probe .umg{display:block;color:var(--dim);font-size:13px;font-weight:600;margin-top:3px}
 .umschalt{margin-top:12px}
 .umschalt .seg{margin-top:6px}
-.kontrollzeile{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line);font-size:16px}
+.kontrollzeile{display:flex;align-items:center;gap:10px;min-height:52px;border-top:.5px solid var(--line);font-size:17px}
 .kontrollzeile:first-of-type{border-top:0}
 .kontrollzeile .art{font-size:13px;color:var(--dim);font-weight:600;flex:1}
 .kontrollzeile b{font-size:22px}
+.kontrollzeile .pf{width:18px;height:12px;vertical-align:-1px}
 
 /* Zifferntasten */
-#tasten{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(28,28,30,.97);border-top:1px solid #3a3a3c;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:none;max-width:560px;margin:0 auto;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#tasten{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--tasten-bg);border-top:.5px solid var(--taste-rand);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:none;max-width:560px;margin:0 auto;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #tasten.offen{display:block}
-#tasten .kz{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 6px 7px;font-size:14px;color:var(--dim);font-weight:600}
-#tasten .kz b{color:#fff;font-size:20px}
+#tasten .kz{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 6px 7px;font-size:15px;color:var(--dim);font-weight:600}
+#tasten .kz b{color:var(--text);font-size:20px}
 #tasten .raster{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,50px);gap:7px}
-#tasten .t{background:#4a4a4c;border-radius:11px;font-size:25px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center}
-#tasten .t:active{background:#6a6a6c}
-#tasten .fertig{grid-column:4;grid-row:2/5;background:var(--orange);color:#000;font-size:18px;font-weight:800}
+#tasten .t{background:var(--taste);border-radius:10px;font-size:25px;font-weight:500;text-align:center;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#tasten .t svg{width:26px;height:20px}
+#tasten .t:active{background:var(--taste-druck)}
+#tasten .fertig{grid-column:4;grid-row:2/5;background:var(--orange);color:var(--auf-orange);font-size:17px;font-weight:700}
 #tasten .fertig:active{filter:brightness(.88);background:var(--orange)}
 #tasten .loesch{grid-column:4;grid-row:1}
 #tasten .null{grid-column:2/4}
 
 .link{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;color:var(--dim);font-size:15px;font-weight:600;text-align:center}
-.link:active{color:#fff}
-.bestaetigt{margin-top:14px;padding:14px;border-radius:14px;background:rgba(48,209,88,.16);color:var(--green);font-size:17px;font-weight:700;text-align:center}
-.best-zeile{padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.link:active{color:var(--text)}
+.link.orange{color:var(--orange-text);justify-content:flex-start;gap:8px;font-size:17px;font-weight:500;padding:0 2px}
+.link svg{width:18px;height:18px;flex:none}
+.bestaetigt{margin-top:14px;padding:14px;border-radius:12px;background:rgba(52,199,89,.2);color:var(--green-text);font-size:17px;font-weight:600;text-align:center}
+.best-zeile{padding:12px 0;border-top:.5px solid var(--line);font-size:17px;line-height:1.35}
 .best-zeile:first-child{border-top:0}
 .best-zeile .s{font-size:13px;color:var(--dim);margin-top:3px}
-.wand.kunde{background:#1f1f22}
-/* Rückfrage */
-#blatt{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.wand.kunde{background:var(--svgbg)}
+/* Rückfrage und Blatt */
+#blatt{position:fixed;inset:0;z-index:60;background:var(--blatt-schleier);display:none;align-items:flex-end;justify-content:center}
 #blatt.offen{display:flex}
-#blatt .box{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
-#blatt h3{font-size:20px;font-weight:800}
-#blatt p{font-size:15px;color:var(--soft);margin-top:6px;line-height:1.4}
+#blatt .box{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));animation:blatt-hoch .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes blatt-hoch{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+#blatt h3{font-size:20px;font-weight:700}
+#blatt p{font-size:17px;color:var(--soft);margin-top:6px;line-height:1.4}
+#blatt .karte{margin-top:12px}
+#blatt .box img.planbild{width:100%;height:auto;border-radius:8px;margin-top:12px;background:#fff;display:block}
 
-.fehlerzeile{position:fixed;top:env(safe-area-inset-top);left:0;right:0;z-index:90;background:#ff453a;color:#fff;font-size:14px;font-weight:700;padding:8px 14px;text-align:center}
+.fehlerzeile{position:fixed;top:env(safe-area-inset-top);left:0;right:0;z-index:90;background:#ff453a;color:#fff;font-size:15px;font-weight:700;padding:8px 14px;text-align:center}
 svg text{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}
+
+/* Zeichnungen: Farben nach hell/dunkel. Die Zeichnungen tragen die dunklen Farben, hier werden sie für das helle iPhone umgesetzt. */
+svg [fill="#2a2a2d"]{fill:var(--wand-fuell)}
+svg [stroke="#d1d1d6"]{stroke:var(--teil-rand)}
+svg [fill="rgba(255,255,255,.13)"],svg [fill="rgba(255,255,255,.12)"],svg [fill="rgba(255,255,255,.14)"]{fill:var(--teil-fuell)}
+svg [fill="rgba(0,0,0,.35)"]{fill:var(--loch-leer)}
+svg [stroke="#48484a"]{stroke:var(--grau-loch)}
+svg [stroke="#232326"]{stroke:var(--svgbg)}
+svg :not(.pill)>text[fill="#fff"]{fill:var(--text)}
+svg text[fill="#8e8e93"]{fill:var(--dim)}
+svg text[fill="#ff9f0a"]{fill:var(--orange-text)}
+svg .pill text[fill="#ff9f0a"]{fill:#000}
+
+/* Handwerk und Bewegung */
+.masslinie{stroke-dasharray:1;stroke-dashoffset:1;animation:zieh .4s ease-out .05s forwards}
+@keyframes zieh{to{stroke-dashoffset:0}}
+.leucht{animation:leuchte 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes leuchte{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.35)}}
+.krepp{fill:#e6d39a;opacity:.62}
+.krepp-kante{stroke:#bfa95f;stroke-width:.8;opacity:.7}
+.kreuz line{stroke:var(--text);stroke-linecap:round;opacity:.8}
+.striche{animation:einblend .4s ease-out .1s both}
+@keyframes einblend{from{opacity:0}to{opacity:.75}}
+.messbild,.kreppbild{display:block;width:100%;height:auto}
+.messbild .krepp{fill:#e6d39a}
+.erledigt-chip{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 12px 6px 8px;border-radius:16px;background:rgba(52,199,89,.2);color:var(--green-text);font-size:15px;font-weight:600}
+.erledigt-chip svg{width:20px;height:20px;animation:hopp .4s cubic-bezier(.3,1.6,.5,1)}
+.grosshaken{display:grid;place-items:center;width:84px;height:84px;margin:24px auto 8px;border-radius:50%;background:var(--green);color:#000}
+.grosshaken svg{width:48px;height:48px;animation:hopp .4s cubic-bezier(.3,1.6,.5,1)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .masslinie{stroke-dasharray:none;stroke-dashoffset:0}
+  .leucht{opacity:.55}
+}
+
+/* Gardine */
+.gdbild{display:block;width:100%;height:auto;border-radius:8px;background:var(--wand-fuell)}
+.gd-glas{fill:#a9c3d4}
+.gd-wort{fill:var(--text)}
+.gd-rahmen{fill:none;stroke:#ffffff;stroke-width:5}
+.gd-stange path{stroke:#77777c;stroke-width:6;stroke-linecap:round}
+.gd-stange circle{fill:#77777c}
+.gd-schatten{stroke:#77777c;stroke-width:8;stroke-linecap:round;opacity:.35}
+.gd-hilfe{fill:none;stroke:var(--orange-text);stroke-width:1.5;stroke-dasharray:3 5}
+.gd-stoff0{fill:#efe6d6;opacity:.92}.gd-stoff1{fill:#d5c9b4;opacity:.92}
+.gd-kreuz circle{fill:var(--orange);opacity:.3}
+.gd-kreuz path{fill:none;stroke:var(--orange-text);stroke-width:3.2;stroke-linecap:round}
+.gd-kreuz.fertig circle{fill:var(--dim)}
+.gd-kreuz.fertig path{stroke:var(--text)}
+@media (prefers-color-scheme: dark){
+  .gd-glas{fill:#3d5566}
+  .gd-rahmen{stroke:#e5e5ea}
+  .gd-stange path,.gd-schatten{stroke:#d1d1d6}
+  .gd-stange circle{fill:#d1d1d6}
+}
+.karte.bild{padding:8px}
+.gd-haken{padding:0 16px}
+.gd-haken .haken{min-height:52px;font-weight:400;padding:8px 0}
+.gd-haken .haken i{width:28px;height:28px;border-width:2px}
+.gd-haken .haken i svg{width:17px;height:17px}
+.gd-haken .haken.on i{background:var(--orange);border-color:var(--orange);color:var(--auf-orange)}
+.nr{width:28px;height:28px;border-radius:50%;background:var(--orange);color:var(--auf-orange);font-size:15px;font-weight:700;display:grid;place-items:center;flex:none}
+.zelle.ohne.mit-nr+.zelle.ohne.mit-nr::before{left:56px}
+
+.zahl-r{font-size:22px;font-weight:700;letter-spacing:-.01em}
+#kopf.ohne-band{height:calc(48px + env(safe-area-inset-top));grid-template-rows:44px}
+.kachel .lb{display:block}
+.kachel .lb svg{width:64px;height:44px;display:block;margin:0 auto 6px}
+.kachel.klein .lb svg{width:56px;height:38px}
+.gruppe .zelle.ohne{min-height:48px}
 </style>
 </head>
 <body>
@@ -210,11 +348,11 @@ svg text{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Aria
 
 <script id="speicher">
 // Bohrplan Web-Fassung: Speichern im Gerät (localStorage) statt in iCloud. Reine Funktionen, jeder Zugriff in try/catch.
-// Schlüssel: bohrplan.teile, bohrplan.plan, bohrplan.bestaetigungen. Wert: {"fassung":2,"inhalt":{...}} (inhalt = dieselbe Datei wie bei Scriptable).
+// Schlüssel: bohrplan.teile, bohrplan.plan, bohrplan.bestaetigungen. Wert: {"fassung":3,"inhalt":{...}} (inhalt = dieselbe Datei wie bei Scriptable).
 // Nicht lesbar: das Original wird nie überschrieben, neue Daten gehen in <Schlüssel>.ersatz. Kaputter Inhalt: Rohtext als <Schlüssel>.kaputt gesichert.
 var BPSpeicher = (function () {
   "use strict";
-  var FASSUNG = 2;
+  var FASSUNG = 4;
   var NAMEN = ["teile", "plan", "bestaetigungen"];
   var gueltig = {
     teile: function (d) { return !!d && typeof d === "object" && d.version === 1 && Array.isArray(d.teile); },
@@ -425,7 +563,7 @@ var BP = (function () {
     var t = { id: neueId(), name: "", art: art, b: null, h: null };
     if (art === "schiene") { t.linie = null; t.laenge = null; t.mittig = true; t.randL = null; t.anzahl = 2; t.erste = null; }
     else if (art === "aufhaenger") { t.sicht = "vorn"; t.muster = null; t.abstand = null; t.links = null; t.linie = null; }
-    else if (art === "halterplatte") { t.sicht = "vorn"; t.pb = null; t.ph = null; t.pOben = null; t.pMittig = true; t.pRandL = null; muster0(t); }
+    else if (art === "halterplatte") { t.sicht = "vorn"; t.pb = null; t.ph = null; t.pOben = null; t.pVon = "oben"; t.pUnten = null; t.pMittig = true; t.pRandL = null; muster0(t); }
     else if (art === "traeger") { t.sicht = "vorn"; t.variante = null; t.anzahl = 2; t.erste = null; t.linie = null; t.lochAnz = 2; t.lochOben = null; t.lochAbstand = null; }
     else if (art === "reihe") { t.basis = null; t.anzahl = 2; t.abstand = null; }
     else { t.sicht = "vorn"; muster0(t); }
@@ -465,7 +603,7 @@ var BP = (function () {
       t.abstand = zahlOderNull(r.abstand); t.links = zahlOderNull(r.links); t.linie = zahlOderNull(r.linie);
     } else if (r.art === "halterplatte") {
       t.sicht = r.sicht === "hinten" ? "hinten" : "vorn";
-      t.pb = zahlOderNull(r.pb); t.ph = zahlOderNull(r.ph); t.pOben = zahlOderNull(r.pOben); t.pRandL = zahlOderNull(r.pRandL); t.pMittig = r.pMittig !== false;
+      t.pb = zahlOderNull(r.pb); t.ph = zahlOderNull(r.ph); t.pOben = zahlOderNull(r.pOben); t.pVon = r.pVon === "unten" ? "unten" : "oben"; t.pUnten = zahlOderNull(r.pUnten); t.pRandL = zahlOderNull(r.pRandL); t.pMittig = r.pMittig !== false;
       sauberMuster(t, r);
     } else if (r.art === "traeger") {
       t.sicht = r.sicht === "hinten" ? "hinten" : "vorn";
@@ -529,6 +667,11 @@ var BP = (function () {
     }
     return null;
   }
+  // Wie weit die Oberkante der Platte unter der Oberkante des Geräts sitzt. Gemessen wird von oben (pOben) oder von der Unterkante des Geräts (pUnten).
+  function plattenOben(t) {
+    if (t.pVon === "unten") return t.pUnten === null || t.ph === null || t.h === null ? null : t.h - t.pUnten - t.ph;
+    return t.pOben;
+  }
   function plattenX0(t) { return t.pMittig ? Math.round((t.b - t.pb) / 2) : t.pRandL; }
   // Punkte so, wie sie eingegeben (gemessen) wurden, ohne Spiegelung und ohne Sortierung; null, wenn etwas fehlt
   function rohPunkte(t) {
@@ -547,10 +690,11 @@ var BP = (function () {
       return null;
     }
     if (t.art === "halterplatte") {
-      if (t.pb === null || t.ph === null || t.pOben === null || (!t.pMittig && t.pRandL === null)) return null;
+      var po = plattenOben(t);
+      if (t.pb === null || t.ph === null || po === null || (!t.pMittig && t.pRandL === null)) return null;
       var q = musterPunkte(t, t.pb, t.ph); if (!q) return null;
       var px = plattenX0(t);
-      return q.map(function (z) { return { x: px + z.x, y: t.pOben + z.y }; });
+      return q.map(function (z) { return { x: px + z.x, y: po + z.y }; });
     }
     if (t.art === "traeger") {
       if (t.variante !== "bolzen" && t.variante !== "konsolen") return null;
@@ -600,10 +744,10 @@ var BP = (function () {
     }
     if (t.b === null || t.h === null) return [];
     var r0 = [{ x: 0, y: 0, w: t.b, h: t.h, stil: "fest" }];
-    if (t.art === "halterplatte" && t.pb !== null && t.ph !== null && t.pOben !== null && (t.pMittig || t.pRandL !== null)) {
+    if (t.art === "halterplatte" && t.pb !== null && t.ph !== null && plattenOben(t) !== null && (t.pMittig || t.pRandL !== null)) {
       var x0 = plattenX0(t);
       if (spiegelt(t) && !gemessen) x0 = t.b - x0 - t.pb;
-      r0 = [{ x: 0, y: 0, w: t.b, h: t.h, stil: "strich" }, { x: x0, y: t.pOben, w: t.pb, h: t.ph, stil: "fest" }];
+      r0 = [{ x: 0, y: 0, w: t.b, h: t.h, stil: "strich" }, { x: x0, y: plattenOben(t), w: t.pb, h: t.ph, stil: "fest" }];
     }
     return r0;
   }
@@ -678,10 +822,16 @@ var BP = (function () {
         if (l2 && a2 && okB && t.links + t.abstand > t.b && !e.links) setze("abstand", "Der zweite Aufhängepunkt liegt außerhalb des Teils.");
       }
     } else if (t.art === "halterplatte") {
-      var okPB = mass("pb", t.pb), okPH = mass("ph", t.ph), okPO = mass("pOben", t.pOben, true);
+      var okPB = mass("pb", t.pb), okPH = mass("ph", t.ph);
       if (okB && okPB && t.pb > t.b) setze("pb", "Die Platte ist breiter als das Gerät.");
       if (okH && okPH && t.ph > t.h) setze("ph", "Die Platte ist höher als das Gerät.");
-      if (okH && okPH && okPO && t.pOben + t.ph > t.h && !e.ph) setze("pOben", "Die Platte ragt unten über das Gerät hinaus.");
+      if (t.pVon === "unten") {
+        var okPU = mass("pUnten", t.pUnten, true);
+        if (okH && okPH && okPU && t.pUnten + t.ph > t.h && !e.ph) setze("pUnten", "Die Platte ragt oben über das Gerät hinaus.");
+      } else {
+        var okPO = mass("pOben", t.pOben, true);
+        if (okH && okPH && okPO && t.pOben + t.ph > t.h && !e.ph) setze("pOben", "Die Platte ragt unten über das Gerät hinaus.");
+      }
       if (!t.pMittig && mass("pRandL", t.pRandL, true) && okB && okPB && t.pRandL + t.pb > t.b && !e.pb) setze("pRandL", "Die Platte ragt rechts über das Gerät hinaus.");
       musterPruefen(t.pb === null ? 0 : t.pb, t.ph === null ? 0 : t.ph, okPB, okPH, "Das Loch liegt außerhalb der Platte.");
     } else if (t.art === "traeger") {
@@ -709,7 +859,7 @@ var BP = (function () {
 
   // ---------- Wunsch des Kunden ----------
   function neuerWunsch() {
-    return { hKante: "unten", hWert: null, hBezug: "boden", sKante: "links", sWert: null, sBezug: "links", mittig: false };
+    return { hKante: "unten", hWert: null, hBezug: "boden", sKante: "links", sWert: null, sBezug: "links", mittig: false, hArt: "hoehe", auge: null, augeWo: "mitte" };
   }
   function neueWand() { return { b: null, h: null }; }
   function sauberWunsch(r) {
@@ -719,6 +869,7 @@ var BP = (function () {
     if (["links", "mitte", "rechts"].indexOf(r.sKante) >= 0) w.sKante = r.sKante;
     if (["links", "rechts"].indexOf(r.sBezug) >= 0) w.sBezug = r.sBezug;
     w.hWert = zahlOderNull(r.hWert); w.sWert = zahlOderNull(r.sWert); w.mittig = r.mittig === true;
+    w.hArt = r.hArt === "auge" ? "auge" : "hoehe"; w.auge = zahlOderNull(r.auge); w.augeWo = r.augeWo === "drittel" ? "drittel" : "mitte";
     return w;
   }
   function sauberWand(r) { var w = neueWand(); if (r && typeof r === "object") { w.b = zahlOderNull(r.b); w.h = zahlOderNull(r.h); } return w; }
@@ -726,7 +877,20 @@ var BP = (function () {
   // Lage des Teils an der Wand, in den GEMESSENEN Bezügen.
   // u = Abstand von der Seitenwand, die der Kunde nannte (W); v = Abstand vom Boden oder der Decke (V).
   // uL = u der linken Teilkante, vT = v der Oberkante. (Teil = Teil, Gerät, Brett oder die ganze Reihe)
+  // Nach Augenhöhe (nur Halterplatte): macht aus Augenhöhe und Bildmitte bzw. oberem Drittel die Höhe des Geräts vom Boden.
+  // Bildmitte: Gerätemitte = Augenhöhe. Oberes Drittel: Augenhöhe liegt auf der Linie zwischen oberem und mittlerem Drittel, also bei 2/3 der Gerätehöhe über der Unterkante.
+  // Liefert einen Wunsch mit hArt "hoehe" (so rechnet alles Weitere wie bisher); wiederholbar.
+  function loese(t, w) {
+    if (!t || t.art !== "halterplatte" || !w || w.hArt !== "auge") return w;
+    var r = JSON.parse(JSON.stringify(w)); r.hArt = "hoehe"; r.hBezug = "boden"; r.hWert = null;
+    if (w.auge !== null && t.h !== null) {
+      if (w.augeWo === "drittel") { r.hKante = "unten"; r.hWert = w.auge - Math.round(2 * t.h / 3); }
+      else { r.hKante = "mitte"; r.hWert = w.auge; }
+    }
+    return r;
+  }
   function platz(t, w, wand) {
+    w = loese(t, w);
     var m = abm(t), b = m.b, h = m.h, uUeber = false;
     var W = w.sBezug, kante = w.sKante, sw = w.sWert;
     if (w.mittig) { W = "links"; kante = "mitte"; sw = wand.b === null ? null : Math.round(wand.b / 2); uUeber = true; }
@@ -750,7 +914,8 @@ var BP = (function () {
     return { uMin: Math.min(uA, uB), uMax: Math.max(uA, uB), vMin: Math.min(vA, vB), vMax: Math.max(vA, vB) };
   }
 
-  function pruefeWunsch(t, w, wand) {
+  function pruefeWunsch(t, w0, wand) {
+    var auge = !!t && t.art === "halterplatte" && w0.hArt === "auge", w = loese(t, w0), kh = auge ? "auge" : "hWert";
     var e = {}, anz = 0;
     function setze(k, msg, leer) { if (!e[k]) { e[k] = { msg: msg, leer: !!leer }; anz++; } }
     function mass(k, v, mitNull) {
@@ -759,7 +924,7 @@ var BP = (function () {
       if (!mitNull && v === 0) { setze(k, M_NULL); return false; }
       return true;
     }
-    var okH = mass("hWert", w.hWert, true);
+    var okH = auge ? mass("auge", w0.auge, true) : mass("hWert", w.hWert, true);
     var okS = w.mittig ? true : mass("sWert", w.sWert, true);
     var wb = wand.b !== null, wh = wand.h !== null;
     var okWB = true;
@@ -777,11 +942,11 @@ var BP = (function () {
         if (u.uMin < 0) setze(ks, seitlich);
         else if (wbGut && u.uMax > wand.b) setze(ks, seitlich);
         if (p.V === "boden") {
-          if (u.vMin < 0) setze("hWert", "Das Teil ragt unter den Boden hinaus.");
-          else if (whGut && u.vMax > wand.h) setze("hWert", "Kante plus Höhe passt nicht in die Wandhöhe.");
+          if (u.vMin < 0) setze(kh, "Das Teil ragt unter den Boden hinaus.");
+          else if (whGut && u.vMax > wand.h) setze(kh, "Kante plus Höhe passt nicht in die Wandhöhe.");
         } else {
-          if (u.vMin < 0) setze("hWert", "Das Teil ragt über die Decke hinaus.");
-          else if (whGut && u.vMax > wand.h) setze("hWert", "Kante plus Höhe passt nicht in die Wandhöhe.");
+          if (u.vMin < 0) setze(kh, "Das Teil ragt über die Decke hinaus.");
+          else if (whGut && u.vMax > wand.h) setze(kh, "Kante plus Höhe passt nicht in die Wandhöhe.");
         }
       }
     }
@@ -889,8 +1054,73 @@ var BP = (function () {
     traeger: "Tipp: Die Maße der Träger stehen in der Anleitung des Herstellers.",
     reihe: "Tipp: Erst das Teil am Rand oder in der Ecke setzen, dann die Nachbarn daran ausrichten."
   };
+  // Feste Texte der Fassung 3 (Fernseher). Keine Zahlen außer denen im Bauauftrag.
+  var TEXTE = {
+    gewinde: "Die Gewinde hinten sitzen oft nicht in der Mitte. Nicht von der Gerätemitte ausgehen.",
+    liegend: "Tipp: Halterung am liegenden Gerät ansetzen, dann messen.",
+    augeUneinig: "Quellen sind sich uneinig. Mit dem Kunden wählen.",
+    augeTipp: "Tipp: Kunde setzt sich aufs Sofa, Augenhöhe messen.",
+    nurLoecher: "Tipp: Die Platte hat meist mehr Löcher als Schrauben. Nur die eintragen, in die eine Schraube kommt.",
+    zoneAnnahme: "Annahme, kein Norm-Maß. Leitungssucher nutzen.",
+    schwenk: "Ein Schwenkarm zieht stärker an der Wand. Bei Rigips lieber eine flache Halterung."
+  };
+  var WANDARTEN = [
+    { v: "beton", t: "Beton oder Vollziegel", hinweis: "Dübel passend zur Wand, Angaben des Dübel-Herstellers beachten." },
+    { v: "loch", t: "Lochziegel oder Hohlblock", hinweis: "Last verteilen, Dübel für Lochstein. Angaben des Herstellers beachten." },
+    { v: "poren", t: "Porenbeton", hinweis: "Wand sollte mindestens 10 cm dick sein. Dübel für Porenbeton." },
+    { v: "rigips", t: "Rigips", hinweis: "In die Ständer schrauben oder ein Brett quer über mindestens zwei Ständer. Schwere Geräte nicht nur in einfachen Rigips." },
+    { v: "unklar", t: "Weiß nicht", hinweis: "Erst klären: klopfen, dünnes Probeloch, Bohrstaub ansehen." }
+  ];
+  function sauberWandart(v) { return WANDARTEN.some(function (a) { return a.v === v; }) ? v : null; }
+  function wandartHinweis(v) { var a = WANDARTEN.filter(function (x) { return x.v === v; })[0]; return a ? a.hinweis : null; }
+
+  // ---------- Steckdosen und Schalter: rote Warnzone ----------
+  // Eine Dose: { u: Abstand der Mitte von der LINKEN Wandecke, v: Höhe der Mitte über dem Boden }.
+  // Die Zone ist ein senkrechter Streifen über und unter der Dose, bis Decke und Boden: je Seite "zone" breit (Annahme, kein Norm-Maß).
+  var MAX_DOSEN = 20, ZONE_STANDARD = 1000; // 10 cm je Seite
+  function sauberDosen(r) {
+    var res = [];
+    if (!Array.isArray(r)) return res;
+    r.slice(0, MAX_DOSEN).forEach(function (d) { if (d && typeof d === "object") res.push({ u: zahlOderNull(d.u), v: zahlOderNull(d.v) }); });
+    return res;
+  }
+  function sauberZone(v) { return istZahl(v) && v >= 0 && v <= MAX_EINHEITEN * 10 ? v : ZONE_STANDARD; }
+  function zoneWert(z) { return z === null || z === undefined ? ZONE_STANDARD : z; }
+  // Abstand des Lochs von der linken Wandecke; null, wenn nicht bekannt (Bezug rechts ohne Wandbreite)
+  function lochVonLinks(l, wand) {
+    if (l.W === "links") return l.u;
+    return wand && wand.b !== null && wand.b > 0 ? wand.b - l.u : null;
+  }
+  // Höhe des Lochs über dem Boden; null, wenn nicht bekannt (Bezug Decke ohne Wandhöhe)
+  function lochHoehe(l, wand) {
+    if (l.V === "boden") return l.v;
+    return wand && wand.h !== null && wand.h > 0 ? wand.h - l.v : null;
+  }
+  // Liegt das Loch in der Zone einer Dose (Rand zählt mit)? Liefert die nächste Dose { nr (ab 1), ab, lage: "ueber"|"unter"|"bei" } oder null.
+  function dosenTreffer(l, dosen, zone, wand) {
+    var x = lochVonLinks(l, wand); if (x === null || !dosen) return null;
+    var z = zoneWert(zone), best = null, hl = lochHoehe(l, wand);
+    dosen.forEach(function (d, i) {
+      if (d.u === null) return;
+      var ab = Math.abs(x - d.u);
+      if (ab <= z && (best === null || ab < best.ab)) best = { nr: i + 1, ab: ab, lage: d.v === null || hl === null || hl === d.v ? "bei" : (hl > d.v ? "ueber" : "unter") };
+    });
+    return best;
+  }
+  function warnText(lochNr, treffer) {
+    return "Loch " + lochNr + " liegt " + { ueber: "über", unter: "unter", bei: "bei" }[treffer.lage] + " einer Steckdose. Dort laufen oft Leitungen.";
+  }
+  // Alle Löcher eines Ergebnisses, die in einer Zone liegen: [{ nr, text, dose }]
+  function warnungen(er, dosen, zone, wand) {
+    var res = [];
+    if (!er) return res;
+    er.loecher.forEach(function (l) { var tr = dosenTreffer(l, dosen, zone, wand); if (tr) res.push({ nr: l.nr, text: warnText(l.nr, tr), dose: tr.nr }); });
+    return res;
+  }
+
   // Abstand der Oberkante des Teils zur Decke, wenn bekannt (Einheiten), sonst null
   function deckenAbstand(t, w, wand) {
+    w = loese(t, w);
     var m = abm(t);
     if (m.b === null || m.h === null || w.hWert === null) return null;
     var w2 = JSON.parse(JSON.stringify(w)); if (w2.sWert === null) w2.sWert = 0;
@@ -903,6 +1133,7 @@ var BP = (function () {
   function tippAbsichern(t, w, wand) {
     var d = deckenAbstand(t, w, wand);
     if (d !== null && d >= 0 && d < DECKEN_TIPP_CM * 100) return TIPPS.decke;
+    if (t.art === "halterplatte" && t.pVon === "unten") return "Tipp: Halterung am Gerät ansetzen und messen, wie weit die Platte über der Unterkante sitzt.";
     if (TIPPS[t.art] && t.art !== "loecher") return TIPPS[t.art];
     var pts = lochPunkte(t);
     if (pts && pts.length >= 2) return TIPPS.kreppband;
@@ -940,13 +1171,42 @@ var BP = (function () {
   function wunschText(w, art) {
     var kanteH = { unten: "Unterkante", mitte: "Mitte", oben: "Oberkante" }[w.hKante];
     var h = kanteH + " " + fmt(w.hWert) + " " + (w.hBezug === "boden" ? "vom Boden" : "von der Decke");
+    if (art === "halterplatte" && w.hArt === "auge") h = "Augenhöhe " + fmt(w.auge) + " vom Boden, " + (w.augeWo === "drittel" ? "Augen aufs obere Drittel" : "Augen auf Bildmitte");
     var s;
     if (w.mittig) s = "mittig an der Wand";
     else s = { links: "linke Kante", mitte: "Mitte", rechts: "rechte Kante" }[w.sKante] + (art === "reihe" ? " der Reihe" : "") + " " + fmt(w.sWert) + " " + (w.sBezug === "links" ? "von linker Wand" : "von rechter Wand");
     return h + ", " + s;
   }
 
+  // ---------- Gardinenstange ----------
+  // f = Fensterbreite mit Rahmen, l = Stange ohne Endstücke, e = Halter vom Stangenende, dh = Stangenmitte über dem Rahmen.
+  // habe = false: noch keine Stange, die App rechnet mit f + 40 cm. vorhang = true: Höhe vom Boden = vl (Stangenmitte bis Unterkante) + luft (Abstand zum Boden).
+  var GD_KAUF = 4000, GD_E = 1500, GD_DH = 1000;
+  function neueGardine() { return { f: null, habe: true, l: null, e: GD_E, dh: GD_DH, vorhang: false, vl: null, luft: null }; }
+  function sauberGardine(r) {
+    var g = neueGardine(); if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+    ["f", "l", "e", "dh", "vl", "luft"].forEach(function (k) { if (k in r) g[k] = zahlOderNull(r[k]); });
+    g.habe = r.habe !== false; g.vorhang = r.vorhang === true;
+    return g;
+  }
+  function gardineLaenge(g) { return g.habe ? g.l : (g.f > 0 ? g.f + GD_KAUF : null); }
+  // Ergebnis: { ok, kurz, l, mindest, neben, rechts, mitte }. Alles ab dem ersten (linken) Kreuz; neben = Abstand des Kreuzes vom Fensterrahmen nach außen.
+  function gardine(g) {
+    var l = gardineLaenge(g), r = { ok: false, kurz: false, l: l, mindest: null, neben: null, rechts: null, mitte: null };
+    if (!(g.f > 0) || !(l > 0) || !(g.e > 0)) return r;
+    r.mindest = g.f + 2 * g.e;
+    if (l < r.mindest) { r.kurz = true; return r; }
+    r.ok = true; r.neben = Math.round((l - g.f) / 2 - g.e); r.rechts = l - 2 * g.e; r.mitte = Math.round(r.rechts / 2);
+    return r;
+  }
+  // Höhe der Stangenmitte: { wert, bezug: "fenster" | "boden" } oder null, solange ein Maß fehlt
+  function gardineHoehe(g) {
+    if (g.vorhang) return g.vl > 0 && g.luft !== null && g.luft >= 0 ? { wert: g.vl + g.luft, bezug: "boden" } : null;
+    return g.dh > 0 ? { wert: g.dh, bezug: "fenster" } : null;
+  }
+
   return {
+    GD_E: GD_E, GD_DH: GD_DH, GD_KAUF: GD_KAUF, neueGardine: neueGardine, sauberGardine: sauberGardine, gardineLaenge: gardineLaenge, gardine: gardine, gardineHoehe: gardineHoehe,
     DECKEN_TIPP_CM: DECKEN_TIPP_CM, TIPPS: TIPPS, MAX_SCHRAUBEN: MAX_SCHRAUBEN, MAX_NAME: MAX_NAME, MAX_NOTIZ: MAX_NOTIZ, MAX_REIHE: MAX_REIHE,
     MAX_KONSOLENLOECHER: MAX_KONSOLENLOECHER, MAX_BESTAETIGUNGEN: MAX_BESTAETIGUNGEN, ARTEN: ARTEN,
     parse: parse, fmt: fmt, taste: taste,
@@ -955,6 +1215,9 @@ var BP = (function () {
     neuerWunsch: neuerWunsch, neueWand: neueWand, sauberWunsch: sauberWunsch, sauberWand: sauberWand,
     platz: platz, umriss: umriss, pruefeWunsch: pruefeWunsch, umschalter: umschalter,
     berechne: berechne, anzeigeMass: anzeigeMass, vonDecke: vonDecke,
+    plattenOben: plattenOben, loese: loese, TEXTE: TEXTE, WANDARTEN: WANDARTEN, sauberWandart: sauberWandart, wandartHinweis: wandartHinweis,
+    MAX_DOSEN: MAX_DOSEN, ZONE_STANDARD: ZONE_STANDARD, sauberDosen: sauberDosen, sauberZone: sauberZone, zoneWert: zoneWert, lochVonLinks: lochVonLinks, lochHoehe: lochHoehe,
+    dosenTreffer: dosenTreffer, warnText: warnText, warnungen: warnungen,
     deckenAbstand: deckenAbstand, tippAbsichern: tippAbsichern, tippBohren: tippBohren,
     sauberBestaetigung: sauberBestaetigung, bereinigeBestaetigungen: bereinigeBestaetigungen, neueBestaetigung: neueBestaetigung, bestaetigungenDatei: bestaetigungenDatei, wunschText: wunschText
   };
@@ -965,7 +1228,7 @@ var BP = (function () {
 // Maßschilder ("Pillen") werden so gesetzt, dass sie sich nicht überdecken und nicht aus dem Bild laufen.
 var Z = (function () {
   "use strict";
-  var C = { orange: "#ff9f0a", blue: "#0a84ff", green: "#30d158", dim: "#8e8e93", line: "#636366", teil: "rgba(255,255,255,.13)", teilRand: "#d1d1d6", wand: "#2a2a2d", grau: "#48484a" };
+  var C = { orange: "#ff9f0a", blue: "#0a84ff", green: "#30d158", rot: "#ff453a", dim: "#8e8e93", line: "#636366", teil: "rgba(255,255,255,.13)", teilRand: "#d1d1d6", wand: "#2a2a2d", grau: "#48484a" };
   var PH = 20; // Höhe eines Maßschilds
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -1008,10 +1271,12 @@ var Z = (function () {
   function pillenSvg(labels) {
     return labels.map(function (l) {
       return '<g class="pill"><rect x="' + n1(l.x) + '" y="' + n1(l.y) + '" width="' + l.w + '" height="' + l.h + '" rx="10" fill="' + (l.farbe || C.orange) + '"/>' +
-        '<text x="' + n1(l.x + l.w / 2) + '" y="' + n1(l.y + l.h / 2 + 4.3) + '" text-anchor="middle" font-size="' + (l.schrift || 12.5) + '" font-weight="700" fill="' + (l.textfarbe || (l.farbe === C.blue ? "#fff" : "#000")) + '">' + esc(l.text) + '</text></g>';
+        '<text x="' + n1(l.x + l.w / 2) + '" y="' + n1(l.y + l.h / 2 + 4.3) + '" text-anchor="middle" font-size="' + (l.schrift || 13) + '" font-weight="700" fill="' + (l.textfarbe || (l.farbe === C.blue ? "#fff" : "#000")) + '">' + esc(l.text) + '</text></g>';
     }).join("");
   }
   function linie(x1, y1, x2, y2, farbe, w, extra) { return '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke="' + farbe + '" stroke-width="' + (w || 2) + '" stroke-linecap="round"' + (extra || "") + '/>'; }
+  // Bleistift-Kreuz: zwei kurze Striche, wie von Hand angezeichnet
+  function kreuz(cx, cy, r) { return '<g class="kreuz" aria-hidden="true"><line x1="' + n1(cx - r) + '" y1="' + n1(cy - r) + '" x2="' + n1(cx + r) + '" y2="' + n1(cy + r) + '" stroke-width="1.5"/><line x1="' + n1(cx - r) + '" y1="' + n1(cy + r) + '" x2="' + n1(cx + r) + '" y2="' + n1(cy - r) + '" stroke-width="1.5"/></g>'; }
   function rechteck(x, y, w, h, stil, extra) {
     if (stil === "strich") return '<rect class="teil strich" x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(w) + '" height="' + n1(h) + '" rx="3" fill="none" stroke="' + C.teilRand + '" stroke-width="1.4" stroke-dasharray="6 4" opacity=".8"/>';
     return '<rect class="teil" x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(w) + '" height="' + n1(h) + '" rx="3" fill="' + C.teil + '" stroke="' + C.teilRand + '" stroke-width="1.5"' + (extra || "") + '/>';
@@ -1085,7 +1350,10 @@ var Z = (function () {
         vMass(0, p[0].y, p[0].y, links);
       } else if (a === "halterplatte") {
         var pl = fo[1];
-        if (pl) { vMass(0, t.pOben, t.pOben, links); if (pl.x > 0) hMass(0, pl.x, pl.x); }
+        if (pl) {
+          if (t.pVon === "unten") vMass(pl.y + pl.h, t.h, t.pUnten, links); else vMass(0, t.pOben, t.pOben, links);
+          if (pl.x > 0) hMass(0, pl.x, pl.x);
+        }
       } else if (a === "traeger") {
         hMass(0, p[0].x, p[0].x);
         if (t.variante === "bolzen") { vMass(0, p[0].y, p[0].y, links); if (p.length >= 2) hMass(p[0].x, p[1].x, p[1].x - p[0].x, C.green); }
@@ -1094,6 +1362,10 @@ var Z = (function () {
         var b0 = BP.abm(t.basis).b;
         hMass(0, m.b, m.b); if (t.abstand > 0) hMass(b0, b0 + t.abstand, t.abstand, C.green, 1);
       }
+    }
+    if (t.art === "halterplatte") { // Gerätemitte als kleines Kreuz
+      var kx = X(m.b / 2), ky = Y(m.h / 2);
+      out += '<g class="mitte">' + linie(kx - 6, ky, kx + 6, ky, C.dim, 1.8) + linie(kx, ky - 6, kx, ky + 6, C.dim, 1.8) + '</g>';
     }
     if (p) {
       if (t.art === "schiene" && t.laenge !== null) {
@@ -1120,7 +1392,7 @@ var Z = (function () {
   // o: { teil, wunsch, wand, W, H (px), modus: "wunsch" | "kunde" | "bohren" | "kontrolle", ergebnis (berechne), aktiv (Index in ergebnis.loecher), erledigt ([bool]) }
   // "kunde": nur die blauen Wunschmaße, keine Bohrpunkte, kein Orange.
   function wandSkizze(o) {
-    var t = o.teil, w = o.wunsch, wand = o.wand, W = o.W || 354, H = o.H || 200;
+    var t = o.teil, w0 = o.wunsch, w = BP.loese(t, w0), wand = o.wand, W = o.W || 354, H = o.H || 200;
     var p = BP.platz(t, w, wand);
     if (!p) return '<svg class="wand" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Wand"><text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" font-size="13" fill="' + C.dim + '">Die Wand erscheint, sobald der Wunsch steht.</text></svg>';
     var um = BP.umriss(t, p), modus = o.modus || "wunsch", kunde = modus === "kunde";
@@ -1142,7 +1414,21 @@ var Z = (function () {
       var span = Math.max(hi - lo, 5000), pad = wall ? span * 0.03 : span * 0.14;
       return [lo - pad, lo + span + pad];
     }
-    var rx = ber(teilX, wallX), ry = ber(teilY, wallY, lochV);
+    // Warnzonen um Steckdosen und Schalter (nicht im Kundenbild): senkrechte Streifen, je Seite "zone" breit
+    var zonen = [];
+    if (!kunde && o.dosen && o.dosen.length) {
+      var zw = BP.zoneWert(o.zone);
+      o.dosen.forEach(function (d, i) {
+        if (d.u === null) return;
+        var uF = p.W === "links" ? d.u : (wb === null ? null : wb - d.u);
+        if (uF === null) return;
+        var vF = d.v === null ? null : (p.V === "boden" ? d.v : (wh === null ? null : wh - d.v));
+        var xa = fx(uF - zw), xb = fx(uF + zw);
+        zonen.push({ nr: i + 1, x1: Math.min(xa, xb), x2: Math.max(xa, xb), xm: fx(uF), v: vF });
+      });
+    }
+    var zx = []; if (!wallX) zonen.forEach(function (z) { zx.push(z.x1, z.x2); });
+    var rx = ber(teilX, wallX, zx), ry = ber(teilY, wallY, lochV);
     var mx = 10, my = 10;
     var s = Math.min((W - 2 * mx) / (rx[1] - rx[0]), (H - 2 * my) / (ry[1] - ry[0]));
     var offX = (W - (rx[1] - rx[0]) * s) / 2 - rx[0] * s, offY = (H - (ry[1] - ry[0]) * s) / 2 - ry[0] * s;
@@ -1153,6 +1439,13 @@ var Z = (function () {
     else if (wallX) out += '<rect x="' + n1(PX(wallX[0])) + '" y="0" width="' + n1((wallX[1] - wallX[0]) * s) + '" height="' + H + '" fill="' + C.wand + '" stroke="' + C.line + '" stroke-width="1.5"/>';
     else if (wallY) out += '<rect x="0" y="' + n1(PY(wallY[0])) + '" width="' + W + '" height="' + n1((wallY[1] - wallY[0]) * s) + '" fill="' + C.wand + '" stroke="' + C.line + '" stroke-width="1.5"/>';
     var xr = PX(0), yr = PY(0);
+    zonen.forEach(function (z) {
+      var a = z.x1, b = z.x2;
+      if (wallX) { a = Math.max(a, wallX[0]); b = Math.min(b, wallX[1]); if (b < a) return; }
+      var ya = wallY ? PY(wallY[0]) : 0, yb = wallY ? PY(wallY[1]) : H;
+      out += '<rect class="zone" data-dose="' + z.nr + '" x="' + n1(PX(a)) + '" y="' + n1(ya) + '" width="' + n1((b - a) * s) + '" height="' + n1(yb - ya) + '" fill="rgba(255,69,58,.30)" stroke="' + C.rot + '" stroke-width="1.2" stroke-dasharray="5 4"/>';
+      if (z.v !== null) out += '<rect class="dose" x="' + n1(PX(z.xm) - 6) + '" y="' + n1(PY(fy(z.v)) - 6) + '" width="12" height="12" rx="3" fill="' + C.rot + '" stroke="#fff" stroke-width="1.6"/>';
+    });
     out += '<line x1="' + n1(xr) + '" y1="0" x2="' + n1(xr) + '" y2="' + H + '" stroke="' + C.dim + '" stroke-width="3"/>';
     out += '<line x1="0" y1="' + n1(yr) + '" x2="' + W + '" y2="' + n1(yr) + '" stroke="' + C.dim + '" stroke-width="3"/>';
     // Teil(e): Formen (Gerät gestrichelt, Platte fest); im Kundenbild nur die Hüllen (das sieht der Kunde)
@@ -1181,12 +1474,18 @@ var Z = (function () {
       else out += '<line x1="' + n1(xE) + '" y1="' + n1(ty) + '" x2="' + n1(xE) + '" y2="' + n1(ty + th) + '" ' + dick + '/>';
       var hx = tx + tw * 0.3, sy2 = ty + th * 0.7;
       out += linie(hx, yE, hx, yr, C.blue, 2) + linie(hx - 5, yr, hx + 5, yr, C.blue, 2);
-      if (w.hWert !== null) labels.push({ text: BP.fmt(w.hWert), cx: hx, cy: (yE + yr) / 2, farbe: C.blue, schrift: kunde ? 14 : 12.5 });
-      if (w.mittig) { labels.push({ text: "mittig", cx: xE, cy: ty - 14, farbe: C.blue, schrift: kunde ? 14 : 12.5 }); }
+      if (w.hWert !== null) labels.push({ text: BP.fmt(w.hWert), cx: hx, cy: (yE + yr) / 2, farbe: C.blue, schrift: kunde ? 14 : 13 });
+      if (w.mittig) { labels.push({ text: "mittig", cx: xE, cy: ty - 14, farbe: C.blue, schrift: kunde ? 14 : 13 }); }
       else {
         out += linie(xE, sy2, xr, sy2, C.blue, 2) + linie(xr, sy2 - 5, xr, sy2 + 5, C.blue, 2);
-        if (w.sWert !== null) labels.push({ text: BP.fmt(w.sWert), cx: (xE + xr) / 2, cy: sy2, farbe: C.blue, schrift: kunde ? 14 : 12.5 });
+        if (w.sWert !== null) labels.push({ text: BP.fmt(w.sWert), cx: (xE + xr) / 2, cy: sy2, farbe: C.blue, schrift: kunde ? 14 : 13 });
       }
+    }
+    // Augenlinie (nur Halterplatte, "Nach Augenhöhe")
+    if ((modus === "wunsch" || kunde) && t.art === "halterplatte" && w0.hArt === "auge" && w0.auge !== null && p.V === "boden") {
+      var yA = PY(fy(w0.auge));
+      out += '<line class="augenlinie" x1="0" y1="' + n1(yA) + '" x2="' + W + '" y2="' + n1(yA) + '" stroke="' + C.green + '" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round"/>';
+      labels.push({ text: "Augen " + BP.fmt(w0.auge), cx: W - 52, cy: yA, farbe: C.green, schrift: kunde ? 14 : 13 });
     }
     // Löcher
     var lochR = 5;
@@ -1197,14 +1496,16 @@ var Z = (function () {
         var f = modus === "kontrolle" || erl ? C.green : (akt ? C.orange : "none");
         var st = modus === "kontrolle" || erl ? C.green : (akt || modus === "wunsch" ? C.orange : C.grau);
         var rr = akt ? lochR + 2 : (er.loecher.length > 12 ? 3.4 : lochR);
-        if (akt && modus === "bohren") out += '<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + (rr + 5) + '" fill="' + C.orange + '" opacity=".22"/>';
+        if (akt && modus === "bohren") out += '<circle class="leucht" cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + (rr + 5) + '" fill="' + C.orange + '" opacity=".22"/>';
+        if (zonen.length && BP.dosenTreffer(l, o.dosen, o.zone, wand)) out += '<circle class="loch-warn" data-nr="' + l.nr + '" cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + (rr + 4) + '" fill="none" stroke="' + C.rot + '" stroke-width="2.4"/>';
         out += '<circle class="loch' + (akt ? " aktiv" : "") + (erl ? " fertig" : "") + '" data-nr="' + l.nr + '" cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + rr + '" fill="' + (f === "none" ? "rgba(0,0,0,.35)" : f) + '" stroke="' + st + '" stroke-width="2"/>';
+        if (er.loecher.length <= 12) out += kreuz(cx, cy, 4);
         hind.push({ x: cx - 8, y: cy - 8, w: 16, h: 16 });
       });
       if (modus === "bohren" && o.aktiv !== undefined && er.loecher[o.aktiv]) {
         var a = er.loecher[o.aktiv], ax = PX(fx(a.u)), ay = PY(fy(a.v));
-        if (o.aktiv > 0) { var st0 = er.loecher[0]; out += '<line x1="' + n1(PX(fx(st0.u))) + '" y1="' + n1(PY(fy(st0.v))) + '" x2="' + n1(ax) + '" y2="' + n1(ay) + '" stroke="' + C.orange + '" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>'; }
-        if (o.aktiv === 0) {
+        if (o.aktiv > 0 && !o.absolut) { var st0 = er.loecher[0]; out += '<line x1="' + n1(PX(fx(st0.u))) + '" y1="' + n1(PY(fy(st0.v))) + '" x2="' + n1(ax) + '" y2="' + n1(ay) + '" stroke="' + C.orange + '" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>'; }
+        if (o.aktiv === 0 || o.absolut) {
           out += linie(ax, ay, xr, ay, C.orange, 2) + linie(ax, ay, ax, yr, C.orange, 2);
           labels.push({ text: BP.fmt(a.u), cx: (ax + xr) / 2, cy: ay, farbe: C.orange }, { text: BP.fmt(a.v), cx: ax, cy: (ay + yr) / 2, farbe: C.orange });
         }
@@ -1240,7 +1541,155 @@ var Z = (function () {
     return '<svg class="wand' + (kunde ? " kunde" : "") + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Wand mit Teil">' + out + '</svg>';
   }
 
-  return { platziere: platziere, pillenSvg: pillenSvg, mini: mini, teilSkizze: teilSkizze, wandSkizze: wandSkizze, farben: C, pillBreite: pillBreite };
+  // ---------- Fassung 4: Messbilder, Lochbilder, Krepp-Probe, Plan zum Teilen ----------
+  // Alles Linien in den Farben der Seite; die Seite setzt sie für hell und dunkel um (siehe stil.css).
+  function leuchtpunkt(cx, cy, an) {
+    if (!an) return '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="' + C.dim + '"/>';
+    return '<circle class="leucht" cx="' + cx + '" cy="' + cy + '" r="10" fill="' + C.orange + '"/><circle class="messpunkt" cx="' + cx + '" cy="' + cy + '" r="4.5" fill="' + C.orange + '"/>';
+  }
+  // Maßlinie mit Maßband-Strichen. Die Linie zieht sich beim Öffnen von selbst (Klasse masslinie), die Striche blenden ein.
+  function masslinie(x1, y1, x2, y2, kurz) {
+    var len = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1)); if (len < 1) return "";
+    var ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    if (kurz) { x1 += ux * kurz; y1 += uy * kurz; x2 -= ux * kurz; y2 -= uy * kurz; len -= 2 * kurz; }
+    var n = Math.max(2, Math.floor(len / 8)), t = "", nx = -uy, ny = ux;
+    for (var i = 0; i <= n; i++) { var px = x1 + (x2 - x1) * i / n, py = y1 + (y2 - y1) * i / n, k = i % 5 === 0 ? 5 : 3; t += "M" + n1(px - nx * k) + " " + n1(py - ny * k) + "L" + n1(px + nx * k) + " " + n1(py + ny * k); }
+    return '<path class="striche" d="' + t + '" stroke="' + C.orange + '" stroke-width="1.1" fill="none"/><path class="masslinie" pathLength="1" d="M' + n1(x1) + " " + n1(y1) + "L" + n1(x2) + " " + n1(y2) + '" stroke="' + C.orange + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  }
+  function lochLage(muster) {
+    if (muster === "zwei_neben") return [[68, 55], [152, 55]];
+    if (muster === "zwei_uebereinander") return [[110, 36], [110, 74]];
+    return [[68, 36], [152, 36], [68, 74], [152, 74]];
+  }
+  // Kleines Bild eines Lochbilds für die Kacheln (muster: vier_ecken, zwei_neben, zwei_uebereinander, anders)
+  function lochbild(muster) {
+    var o = '<svg viewBox="0 0 56 38" aria-hidden="true"><rect x="4" y="4" width="48" height="30" rx="3" fill="none" stroke="' + C.teilRand + '" stroke-width="2"' + (muster === "anders" ? ' stroke-dasharray="4 3"' : "") + '/>';
+    if (muster === "anders") return o + '<path d="M28 13v12M22 19h12" stroke="' + C.orange + '" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    var p = muster === "zwei_neben" ? [[14, 19], [42, 19]] : muster === "zwei_uebereinander" ? [[28, 11], [28, 27]] : [[14, 12], [42, 12], [14, 26], [42, 26]];
+    p.forEach(function (q) { o += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3" fill="' + C.orange + '"/>'; });
+    return o + "</svg>";
+  }
+  // Zeichnung zu einem Maß: typ = platte | platte-h | platte-v | tv-b | tv-h | halter | wand-b | mitte | augen
+  var MESS_TITEL = { platte: "Wandplatte mit Löchern", "platte-h": "Abstand der Löcher waagerecht", "platte-v": "Abstand der Löcher senkrecht", "tv-b": "Breite des Fernsehers", "tv-h": "Höhe des Fernsehers", tv: "Breite und Höhe des Fernsehers", halter: "Unterkante des Fernsehers bis zum unteren Loch", "wand-b": "Breite der Wand", mitte: "Mitte von der linken Ecke", augen: "Augenhöhe vom Boden bis zum Krepp" };
+  function messbild(typ, o) {
+    o = o || {}; var m = o.muster || "vier_ecken", s = "", L, a, b;
+    if (typ === "platte" || typ === "platte-h" || typ === "platte-v") {
+      s += '<rect x="40" y="18" width="140" height="74" rx="6" fill="none" stroke="' + C.dim + '" stroke-width="2"/>';
+      L = lochLage(m); a = null; b = null;
+      if (typ === "platte-h") { a = L[0]; b = L[1]; }
+      if (typ === "platte-v") { a = L[0]; b = m === "vier_ecken" ? L[2] : L[1]; }
+      L.forEach(function (p) { s += leuchtpunkt(p[0], p[1], p === a || p === b); });
+      if (a && b) s += masslinie(a[0], a[1], b[0], b[1], 8);
+      if (typ === "platte") s += '<text x="110" y="107" text-anchor="middle" font-size="13" fill="' + C.dim + '">Wandplatte</text>';
+    } else if (typ === "tv-b" || typ === "tv-h" || typ === "tv") {
+      s += '<rect x="45" y="24" width="130" height="68" rx="4" fill="none" stroke="' + C.dim + '" stroke-width="2"/><path d="M95 100h30M110 92v8" stroke="' + C.dim + '" stroke-width="2" stroke-linecap="round"/>';
+      if (typ !== "tv-h") s += leuchtpunkt(45, 14, true) + leuchtpunkt(175, 14, true) + masslinie(45, 14, 175, 14, 8);
+      if (typ !== "tv-b") s += leuchtpunkt(190, 24, true) + leuchtpunkt(190, 92, true) + masslinie(190, 24, 190, 92, 8);
+    } else if (typ === "halter") {
+      s += '<rect x="45" y="6" width="130" height="80" rx="4" fill="none" stroke="' + C.dim + '" stroke-width="2"/><rect x="92" y="20" width="36" height="34" rx="3" fill="none" stroke="' + C.dim + '" stroke-width="1.6" stroke-dasharray="4 3"/>';
+      [[100, 28], [120, 28], [100, 46], [120, 46]].forEach(function (p) { s += leuchtpunkt(p[0], p[1], p[0] === 100 && p[1] === 46); });
+      s += '<path d="M45 86H175" stroke="' + C.orange + '" stroke-width="3" stroke-linecap="round"/>' + masslinie(100, 86, 100, 46, 6);
+      s += '<text x="110" y="106" text-anchor="middle" font-size="13" fill="' + C.dim + '">Fernseher von hinten</text>';
+    } else if (typ === "wand-b" || typ === "mitte") {
+      s += '<rect x="20" y="8" width="180" height="92" fill="none" stroke="' + C.dim + '" stroke-width="1.6"/><path d="M14 100H206" stroke="' + C.dim + '" stroke-width="3"/>';
+      if (typ === "wand-b") s += '<rect x="78" y="36" width="64" height="38" rx="2" fill="' + C.teil + '" stroke="' + C.teilRand + '" stroke-width="1.4"/>' + leuchtpunkt(20, 88, true) + leuchtpunkt(200, 88, true) + masslinie(20, 88, 200, 88, 8);
+      else s += '<rect x="78" y="36" width="64" height="38" rx="2" fill="' + C.teil + '" stroke="' + C.teilRand + '" stroke-width="1.4"/><path d="M110 28V82" stroke="' + C.dim + '" stroke-width="1.4" stroke-dasharray="4 3"/>' + leuchtpunkt(20, 88, true) + leuchtpunkt(110, 88, true) + masslinie(20, 88, 110, 88, 8);
+    } else if (typ === "augen") {
+      s += '<path d="M14 100H206" stroke="' + C.dim + '" stroke-width="3"/><path d="M196 8V100" stroke="' + C.dim + '" stroke-width="1.6"/>';
+      s += '<rect x="182" y="48" width="28" height="9" rx="1.5" class="krepp" transform="rotate(-5 196 52)"/><path d="M150 52H182" stroke="' + C.dim + '" stroke-width="1.2" stroke-dasharray="3 3"/>';
+      s += '<rect x="24" y="78" width="78" height="20" rx="8" fill="none" stroke="' + C.dim + '" stroke-width="1.6"/><rect x="18" y="58" width="22" height="40" rx="8" fill="none" stroke="' + C.dim + '" stroke-width="1.6"/>';
+      s += leuchtpunkt(150, 100, true) + leuchtpunkt(150, 52, true) + masslinie(150, 100, 150, 52, 8);
+    }
+    return '<svg class="messbild" viewBox="0 0 220 112" role="img" aria-label="' + esc(MESS_TITEL[typ] || "Zeichnung") + '">' + s + "</svg>";
+  }
+  // Krepp-Probe: Umriss des Geräts an der Wand, maßstäblich. o: { links, rechts, unten, oben (Einheiten, von der linken Ecke und vom Boden), wandB, wandH (oder null) }
+  function kreppProbe(o) {
+    var W = 354, H = 210, ml = 12, mr = 12, mo = 10, mu = 16;
+    var tw = o.rechts - o.links, th = o.oben - o.unten;
+    var xmax = o.wandB > 0 ? Math.max(o.wandB, o.rechts) : o.rechts + tw * 0.4;
+    var ymax = o.wandH > 0 ? Math.max(o.wandH, o.oben) : o.oben + th * 0.7;
+    var s = Math.min((W - ml - mr) / xmax, (H - mo - mu) / ymax), x0 = ml + ((W - ml - mr) - xmax * s) / 2, yb = H - mu;
+    var X = function (e) { return x0 + e * s; }, Y = function (e) { return yb - e * s; };
+    var oben = o.wandH > 0 ? Y(ymax) : -6, out = '<rect x="' + n1(X(0)) + '" y="' + n1(oben) + '" width="' + n1(xmax * s) + '" height="' + n1(yb - oben) + '" fill="' + C.wand + '" stroke="' + (o.wandH > 0 ? C.line : "none") + '" stroke-width="1.5"/>';
+    if (!(o.wandH > 0) && o.wandB > 0) out += '<line x1="' + n1(X(xmax)) + '" y1="0" x2="' + n1(X(xmax)) + '" y2="' + n1(yb) + '" stroke="' + C.line + '" stroke-width="1.5"/>';
+    out += '<line x1="0" y1="' + n1(yb) + '" x2="' + W + '" y2="' + n1(yb) + '" stroke="' + C.dim + '" stroke-width="3"/><line x1="' + n1(X(0)) + '" y1="0" x2="' + n1(X(0)) + '" y2="' + H + '" stroke="' + C.dim + '" stroke-width="3"/>';
+    var tk = ""; for (var i = 1; i < 20; i++) { var tx = X(0) + (xmax * s) * i / 20; tk += "M" + n1(tx) + " " + n1(yb) + "v" + (i % 5 === 0 ? 7 : 4); }
+    out += '<path d="' + tk + '" stroke="' + C.dim + '" stroke-width="1" fill="none"/>';
+    out += '<rect class="umriss" x="' + n1(X(o.links)) + '" y="' + n1(Y(o.oben)) + '" width="' + n1(tw * s) + '" height="' + n1(th * s) + '" fill="none" stroke="' + C.orange + '" stroke-width="2" stroke-dasharray="6 4"/>';
+    [[o.links, o.oben, -40], [o.rechts, o.oben, 40], [o.links, o.unten, 40], [o.rechts, o.unten, -40]].forEach(function (c) {
+      var cx = X(c[0]), cy = Y(c[1]);
+      out += '<g class="krepp-ecke" transform="rotate(' + c[2] + " " + n1(cx) + " " + n1(cy) + ')"><rect class="krepp" x="' + n1(cx - 14) + '" y="' + n1(cy - 5.5) + '" width="28" height="11" rx="1"/><path class="krepp-kante" d="M' + n1(cx - 14) + " " + n1(cy - 5.5) + "h28M" + n1(cx - 14) + " " + n1(cy + 5.5) + 'h28" fill="none"/></g>';
+      out += kreuz(cx, cy, 3.5);
+    });
+    return '<svg class="kreppbild" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Umriss des Geräts an der Wand, vier Ecken mit Kreppband">' + out + "</svg>";
+  }
+  // ---------- Gardinenstange ----------
+  // art = fenster | stange | kreuz | auf. o: { wert (Text im Maßschild), ruhig (ohne Bewegung), neben, hoehe, bezug, f, l, e, mitte }. Farben über Klassen (stil.css).
+  function gdMass(x1, y1, x2, y2, ruhig) {
+    var q = x1 === x2 ? "h14" : "v14", vx = x1 === x2 ? -7 : 0, vy = x1 === x2 ? 0 : -7;
+    return '<path' + (ruhig ? "" : ' class="masslinie" pathLength="1"') + ' d="M' + n1(x1) + " " + n1(y1) + "L" + n1(x2) + " " + n1(y2) + '" stroke="' + C.orange + '" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+      '<path' + (ruhig ? "" : ' class="striche"') + ' d="M' + n1(x1 + vx) + " " + n1(y1 + vy) + q + "M" + n1(x2 + vx) + " " + n1(y2 + vy) + q + '" stroke="' + C.orange + '" stroke-width="2.5" stroke-linecap="round" fill="none"/>';
+  }
+  function gdPille(cx, cy, text, W) {
+    var w = Math.round(String(text).length * 9 + 22), x = Math.min(Math.max(cx - w / 2, 4), W - w - 4);
+    return '<g class="pill"><rect x="' + n1(x) + '" y="' + n1(cy - 13) + '" width="' + w + '" height="26" rx="13" fill="' + C.orange + '"/><text x="' + n1(x + w / 2) + '" y="' + n1(cy + 5.5) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#000">' + esc(text) + "</text></g>";
+  }
+  function gdKreuz(cx, cy, fertig) {
+    return '<g class="gd-kreuz' + (fertig ? " fertig" : "") + '" data-x="' + n1(cx) + '"><circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="16"/><path d="M' + n1(cx - 11) + " " + n1(cy) + "h22M" + n1(cx) + " " + n1(cy - 11) + 'v22"/></g>';
+  }
+  function gdFenster(x, y, w, h) {
+    return '<rect class="gd-glas" x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(w) + '" height="' + n1(h) + '"/><path class="gd-rahmen" d="M' + n1(x + 2.5) + " " + n1(y + 2.5) + "h" + n1(w - 5) + "v" + n1(h - 5) + "h" + n1(5 - w) + "zM" + n1(x + w / 2) + " " + n1(y) + "v" + n1(h) + '"/>';
+  }
+  function gdStange(x1, x2, y) {
+    return '<g class="gd-stange"><path d="M' + n1(x1) + " " + n1(y) + "H" + n1(x2) + '"/><circle cx="' + n1(x1) + '" cy="' + n1(y) + '" r="7"/><circle cx="' + n1(x2) + '" cy="' + n1(y) + '" r="7"/></g>';
+  }
+  function gardinenBild(art, o) {
+    o = o || {}; var W = 354, H = 210, s = "", titel = "", i;
+    if (art === "fenster" || art === "stange") {
+      var fx = 67, fw = 220, sx = 40, sy = 74;
+      s += gdFenster(fx, 92, fw, 108);
+      if (art === "stange") {
+        [sx + 9, W - sx - 59].forEach(function (x) { for (i = 0; i < 5; i++) s += '<rect class="gd-stoff' + (i % 2) + '" x="' + (x + i * 10) + '" y="' + (sy + 4) + '" width="10" height="' + (H - sy - 4) + '"/>'; });
+        s += gdStange(sx, W - sx, sy) + gdMass(sx, 48, W - sx, 48, o.ruhig) + gdPille(W / 2, 22, o.wert, W); titel = "Länge der Stange ohne Endstücke";
+      } else { s += gdMass(fx, 66, fx + fw, 66, o.ruhig) + gdPille(W / 2, 38, o.wert, W); titel = "Breite des Fensters mit Rahmen"; }
+    } else if (art === "kreuz") { // Ausschnitt links oben, nicht maßstäblich: Die Zahlen stehen in den Schildern
+      var boden = o.bezug === "boden", rx = 218, ry = boden ? 112 : 142, cx = rx - (o.neben === 0 ? 0 : Math.min(96, Math.max(34, o.neben / 100 * 6.5))), cy = 74, bis = boden ? 196 : ry, mx = cx - 34;
+      s += gdFenster(rx, ry, 400, boden ? 60 : 130);
+      s += '<path class="gd-schatten" d="M' + n1(cx - 60) + " " + cy + "H" + W + '"/>';
+      if (boden) s += '<path d="M0 196H' + W + '" stroke="' + C.dim + '" stroke-width="3"/><text x="' + (W - 10) + '" y="189" text-anchor="end" font-size="13" font-weight="600" fill="' + C.dim + '">Boden</text>';
+      s += '<path class="gd-hilfe" d="M' + rx + " " + ry + "V46" + (boden ? "" : "M" + rx + " " + ry + "H" + n1(mx - 6)) + '"/>';
+      if (o.neben !== 0) s += gdMass(cx, 48, rx, 48, o.ruhig);
+      s += gdMass(mx, cy, mx, bis, o.ruhig) + gdPille((cx + rx) / 2, 22, BP.fmt(o.neben) + " cm", W);
+      var ht = BP.fmt(o.hoehe) + " cm";
+      s += gdPille(mx - 14 - (ht.length * 9 + 22) / 2, (cy + bis) / 2, ht, W) + gdKreuz(cx, cy, false);
+      s += '<text x="' + (rx + 58) + '" y="' + (ry + (boden ? 36 : 40)) + '" text-anchor="middle" font-size="16" font-weight="600" class="gd-wort">Fenster</text>';
+      titel = "Erstes Kreuz links vom Fenster: " + BP.fmt(o.neben) + " cm neben dem Rahmen, " + ht + (boden ? " vom Boden" : " über dem Rahmen");
+    } else { // auf: Fenster und Stange waagerecht maßstäblich
+      var k = (W - 48) / o.l, x0 = 24, y = 92, xl = x0 + o.e * k, xr = x0 + (o.l - o.e) * k, xm = (xl + xr) / 2, lib = Math.min(74, xr - xm - 44);
+      s += gdFenster(W / 2 - o.f * k / 2, 116, o.f * k, 84) + gdStange(x0, W - x0, y);
+      s += gdMass(xl, 56, xm, 56, o.ruhig) + gdPille((xl + xm) / 2, 30, BP.fmt(o.mitte) + " cm", W);
+      if (lib >= 36) { var wx = (xm + xr) / 2; s += '<g class="gd-waage"><rect x="' + n1(wx - lib / 2) + '" y="' + (y - 21) + '" width="' + n1(lib) + '" height="17" rx="4" fill="#ffd60a"/><rect x="' + n1(wx - 11) + '" y="' + (y - 18) + '" width="22" height="11" rx="5.5" fill="#1c1c1e"/><circle cx="' + n1(wx) + '" cy="' + (y - 12.5) + '" r="4" fill="#30d158"/></g>'; }
+      s += gdKreuz(xl, y, true) + gdKreuz(xm, y, false) + gdKreuz(xr, y, false);
+      titel = "Stange mit Wasserwaage, Kreuze links, in der Mitte und rechts";
+    }
+    return '<svg class="gdbild" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(titel) + '">' + s + "</svg>";
+  }
+  // Bild des Plans zum Teilen: eigenständiges SVG mit hellem Grund, ohne Kundennamen. o: { teil, wunsch, wand, ergebnis, dosen, zone }
+  var PLAN_STIL = 'svg text{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}svg [fill="#2a2a2d"]{fill:#e5e5ea}svg [stroke="#d1d1d6"]{stroke:#6c6c70}svg [fill="rgba(255,255,255,.13)"]{fill:rgba(0,0,0,.06)}svg [fill="rgba(0,0,0,.35)"]{fill:rgba(0,0,0,.08)}svg [stroke="#48484a"]{stroke:#aeaeb2}svg [stroke="#232326"]{stroke:#f2f2f7}svg text[fill="#8e8e93"]{fill:#6c6c70}.kreuz line{stroke:#000}';
+  function planBild(o) {
+    var er = o.ergebnis, rows = er.loecher, W = 360, wh = 210, y0 = 58;
+    var innen = wandSkizze({ teil: o.teil, wunsch: o.wunsch, wand: o.wand, W: 336, H: wh, modus: "kontrolle", ergebnis: er, dosen: o.dosen, zone: o.zone }).replace("<svg ", '<svg x="12" y="' + y0 + '" width="336" height="' + wh + '" ');
+    var H = y0 + wh + 20 + rows.length * 26 + 20, out = '<rect width="' + W + '" height="' + H + '" fill="#f2f2f7"/>';
+    out += '<text x="16" y="34" font-size="22" font-weight="700" fill="#000">Bohrplan</text><text x="16" y="50" font-size="13" fill="#6c6c70">Bohrpunkte, Maße in cm</text>' + innen;
+    rows.forEach(function (l, i) {
+      var y = y0 + wh + 34 + i * 26;
+      out += '<circle cx="24" cy="' + (y - 5) + '" r="9" fill="#ff9500"/><text x="24" y="' + (y - 1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#000">' + l.nr + "</text>";
+      out += '<text x="42" y="' + y + '" font-size="15" fill="#000">' + BP.fmt(l.u) + " " + (l.W === "links" ? "von links" : "von rechts") + " · " + BP.fmt(l.v) + " " + (l.V === "boden" ? "vom Boden" : "von der Decke") + "</text>";
+    });
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '"><style>' + PLAN_STIL + "</style>" + out + "</svg>";
+  }
+
+  return { platziere: platziere, pillenSvg: pillenSvg, mini: mini, teilSkizze: teilSkizze, wandSkizze: wandSkizze, farben: C, pillBreite: pillBreite, kreuz: kreuz, messbild: messbild, lochbild: lochbild, kreppProbe: kreppProbe, planBild: planBild, gardinenBild: gardinenBild, masslinie: masslinie };
 })();
 </script>
 <script id="ui">
@@ -1252,15 +1701,18 @@ var Z = (function () {
 
   // ---------- Zustand ----------
   var S = {
-    screen: "teile", hist: [],
+    screen: "start", hist: [],
     teile: [], teilHinweis: null,
     teil: null, neu: false,
     wunsch: BP.neuerWunsch(), wand: BP.neueWand(), zeigeWB: false, zeigeWH: false,
     ausrichten: "wasserwaage", deckeL: null, deckeR: null, haken: [false, false, false],
     loch: 0, erledigt: [], anz: { seite: "gemessen", bezug: "gemessen" },
     zeigeFehler: false, fokus: null, buf: "", frisch: false, loeschen: null, plan: null,
-    best: [], bestHinweis: null, bestPlan: null, notiz: "", fuerReihe: false, wunschFuer: null
+    best: [], bestHinweis: null, bestPlan: null, notiz: "", fuerReihe: false, wunschFuer: null,
+    dosen: [], zone: BP.ZONE_STANDARD, zeigeDosen: false, wandart: null, schwenk: false,
+    tv: null, gd: null, gdHaken: [false, false, false, false], alltag: null, mehr: false, dir: "vor", tvMeldung: null, nochmal: false, hilfe: null, planBildUrl: null, foto: null, fotoP: []
   };
+  function neuerWandKram() { S.dosen = []; S.zone = BP.ZONE_STANDARD; S.zeigeDosen = false; S.wandart = null; S.schwenk = false; }
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
   var fmt = BP.fmt;
@@ -1288,20 +1740,28 @@ var Z = (function () {
     try {
       var p = roh && roh.plan ? roh.plan : null;
       if (!p || typeof p !== "object") return null;
+      if (p.gd) { var g = BP.sauberGardine(p.gd); return g && BP.gardine(g).ok ? { gd: g } : null; }
       var t = BP.sauberTeil(p.teil);
       if (!t || BP.pruefeTeil(t).fehler) return null;
       var w = BP.sauberWunsch(p.wunsch), wand = BP.sauberWand(p.wand);
-      return { teil: t, wunsch: w, wand: wand, ausrichten: p.ausrichten === "decke" ? "decke" : "wasserwaage", deckeL: BP.sauberWand({ b: p.deckeL }).b, deckeR: BP.sauberWand({ b: p.deckeR }).b };
+      return { teil: t, wunsch: w, wand: wand, ausrichten: p.ausrichten === "decke" ? "decke" : "wasserwaage", deckeL: BP.sauberWand({ b: p.deckeL }).b, deckeR: BP.sauberWand({ b: p.deckeR }).b, dosen: BP.sauberDosen(p.dosen), zone: BP.sauberZone(p.zone), wandart: BP.sauberWandart(p.wandart), schwenk: p.schwenk === true, tv: p.tv ? sauberTv(p.tv) : null };
     } catch (e) { return null; }
   }
   function speichereTeile() { window.bpMeld("teile", BP.teileDatei(S.teile)); }
   function planObjekt() {
-    return { teil: clone(S.teil), wunsch: clone(S.wunsch), wand: clone(S.wand), ausrichten: S.ausrichten, deckeL: S.deckeL, deckeR: S.deckeR };
+    return { teil: clone(S.teil), wunsch: clone(S.wunsch), wand: clone(S.wand), ausrichten: S.ausrichten, deckeL: S.deckeL, deckeR: S.deckeR, dosen: clone(S.dosen), zone: S.zone, wandart: S.wandart, schwenk: S.schwenk, tv: S.tv ? clone(S.tv) : null };
   }
-  var PLAN_SCREENS = ["wunsch", "kunde", "absichern", "bohren", "kontrolle"];
+  var PLAN_SCREENS = ["wunsch", "kunde", "absichern", "bohren", "kontrolle", "tv-krepp", "tv-anz", "tv-haken", "gd-wand", "gd-kreuz", "gd-auf"];
   // sofort = true: gleich speichern (Schrittwechsel). Sonst gebündelt: frühestens 1 s nach der letzten Änderung.
   function speicherePlan(sofort) {
-    if (S.teil && PLAN_SCREENS.indexOf(S.screen) >= 0) {
+    if (S.screen.indexOf("gd-") === 0) {
+      if (!S.gd || !BP.gardine(S.gd).ok) return;
+      S.plan = { gd: clone(S.gd) };
+      window.bpMeld("plan", { version: 1, plan: { gd: clone(S.gd) } }, !sofort);
+      if (sofort) window.bpSpuelen();
+      return;
+    }
+    if (S.teil && PLAN_SCREENS.indexOf(S.screen) >= 0 && !(S.tv && S.tv.platte === "nicht")) {
       S.plan = ladePlan({ plan: planObjekt() });
       window.bpMeld("plan", { version: 1, plan: planObjekt() }, !sofort);
       if (sofort) window.bpSpuelen();
@@ -1322,13 +1782,23 @@ var Z = (function () {
     if (p[0] === "frei") return [S.teil.frei[+p[1]], p[2]];
     if (p[0] === "wunsch") return [S.wunsch, p[1]];
     if (p[0] === "wand") return [S.wand, p[1]];
+    if (p[0] === "dose") return [S.dosen[+p[1]] || {}, p[2]];
+    if (p[0] === "tv") return [S.tv || {}, p[1]];
+    if (p[0] === "tvfrei") return [(S.tv && S.tv.frei[+p[1]]) || {}, p[2]];
+    if (p[0] === "gd") return [S.gd || {}, p[1]];
+    if (p[0] === "zone") return [S, "zone"];
     if (p[0] === "decke") return [S, p[1] === "l" ? "deckeL" : "deckeR"];
     return [{}, "x"];
   }
   function feldGet(key) { var f = feldTeil(key); var v = f[0][f[1]]; return v === undefined ? null : v; }
   function feldSet(key, v) { var f = feldTeil(key); f[0][f[1]] = v; }
   function feldName(key) {
-    var m = { "teil.b": "Breite", "teil.h": "Höhe", "teil.abstand": "Abstand Loch zu Loch", "teil.links": "Linkes Loch vom linken Rand", "teil.oben": "Von oben", "teil.rand": "Vom Seitenrand", "teil.unten": "Von unten", "teil.linie": "Schraubenlinie unter der Oberkante", "teil.laenge": "Länge der Schiene", "teil.randL": "Abstand vom linken Rand", "teil.erste": "Erste Schraube vom Schienenende", "teil.pb": "Breite der Platte", "teil.ph": "Höhe der Platte", "teil.pOben": "Platte unter der Oberkante des Geräts", "teil.pRandL": "Platte vom linken Rand des Geräts", "teil.lochOben": "Oberes Loch unter der Unterkante", "teil.lochAbstand": "Abstand der Löcher zueinander", "wunsch.hWert": "Höhe", "wunsch.sWert": "Seite", "wand.b": "Wandbreite", "wand.h": "Wandhöhe", "decke.l": "Abstand zur Decke links", "decke.r": "Abstand zur Decke rechts" };
+    var m = { "teil.b": "Breite", "teil.h": "Höhe", "teil.abstand": "Abstand Loch zu Loch", "teil.links": "Linkes Loch vom linken Rand", "teil.oben": "Von oben", "teil.rand": "Vom Seitenrand", "teil.unten": "Von unten", "teil.linie": "Schraubenlinie unter der Oberkante", "teil.laenge": "Länge der Schiene", "teil.randL": "Abstand vom linken Rand", "teil.erste": "Erste Schraube vom Schienenende", "teil.pb": "Breite der Platte", "teil.ph": "Höhe der Platte", "teil.pOben": "Platte unter der Oberkante des Geräts", "teil.pRandL": "Platte vom linken Rand des Geräts", "teil.lochOben": "Oberes Loch unter der Unterkante", "teil.lochAbstand": "Abstand der Löcher zueinander", "teil.pUnten": "Unterkante der Platte über der Unterkante des Geräts", "wunsch.auge": "Augenhöhe im Sitzen", zone: "Warnzone je Seite", "wunsch.hWert": "Höhe", "wunsch.sWert": "Seite", "wand.b": "Wandbreite", "wand.h": "Wandhöhe", "decke.l": "Abstand zur Decke links", "decke.r": "Abstand zur Decke rechts" };
+    var tvn = { "tv.dx": "Abstand waagerecht", "tv.dy": "Abstand senkrecht", "tv.b": "Breite des Fernsehers", "tv.h": "Höhe des Fernsehers", "tv.pUnten": "Unterkante bis unteres Loch", "tv.pRandL": "Wandplatte vom linken Rand des Fernsehers", "tv.wandB": "Wand breit", "tv.mitte": S.tv && S.tv.wo === "moebel" ? "Mitte des Möbels von der linken Ecke" : "Mitte des Fernsehers von der linken Ecke", "tv.auge": "Augenhöhe vom Boden bis zum Krepp", "tv.hWert": "Höhe vom Boden", "tv.pb": "Breite der Wandplatte", "tv.ph": "Höhe der Wandplatte" };
+    if (tvn[key]) return tvn[key];
+    var gdn = { "gd.f": "Fensterbreite mit Rahmen", "gd.l": "Länge der Stange", "gd.e": "Halter vom Stangenende", "gd.dh": "Höhe über dem Fenster", "gd.vl": "Stangenmitte bis Unterkante", "gd.luft": "Luft bis zum Boden" };
+    if (gdn[key]) return gdn[key];
+    if (key.indexOf("tvfrei.") === 0) { var q = key.split("."); return "Loch " + (+q[1] + 1) + (q[2] === "x" ? " von links" : " von oben"); }
     if (key === "teil.abstand" && S.teil && (S.teil.art === "reihe")) return "Abstand zwischen den Teilen";
     if (key === "teil.abstand" && S.teil && S.teil.art === "aufhaenger") return "Abstand Mitte zu Mitte";
     if (key === "teil.links" && S.teil && S.teil.art === "aufhaenger") return "Linker Aufhänger vom linken Rand";
@@ -1337,7 +1807,9 @@ var Z = (function () {
     if (key === "teil.erste" && S.teil && S.teil.art === "traeger") return "Erster vom linken Rand";
     if (key === "teil.h" && S.teil && S.teil.art === "traeger") return "Stärke";
     if (m[key]) return m[key];
-    var p = key.split("."); if (p[0] === "frei") return "Loch " + (+p[1] + 1) + (p[2] === "x" ? " von links" : " von oben");
+    var p = key.split(".");
+    if (p[0] === "dose") return (p[2] === "u" ? "Steckdose " + (+p[1] + 1) + ": Abstand von der linken Wandecke" : "Steckdose " + (+p[1] + 1) + ": Höhe über dem Boden");
+    if (p[0] === "frei") return "Loch " + (+p[1] + 1) + (p[2] === "x" ? " von links" : " von oben");
     return "Maß";
   }
   function fehlerListe() { // alle Fehler des aktuellen Bildschirms: Schlüssel des Feldes -> { msg, leer }
@@ -1348,8 +1820,12 @@ var Z = (function () {
       Object.keys(r).forEach(function (k) { e[DURCH.indexOf(k) >= 0 || k.indexOf("frei.") === 0 ? k : "teil." + k] = r[k]; });
     } else if (S.screen === "wunsch" && S.teil) {
       r = BP.pruefeWunsch(S.teil, S.wunsch, S.wand).e;
-      var m = { hWert: "wunsch.hWert", sWert: "wunsch.sWert", wandB: "wand.b", wandH: "wand.h" };
+      var m = { hWert: "wunsch.hWert", auge: "wunsch.auge", sWert: "wunsch.sWert", wandB: "wand.b", wandH: "wand.h" };
       Object.keys(r).forEach(function (k) { e[m[k]] = r[k]; });
+    } else if (S.screen.indexOf("tv-") === 0) {
+      e = tvFehler(S.screen);
+    } else if (S.screen.indexOf("gd-") === 0) {
+      e = gdFehler(S.screen);
     } else if (S.screen === "absichern") {
       if (S.ausrichten === "decke" && S.wunsch.hBezug === "boden" && !(S.wand.h > 0)) e["wand.h"] = { msg: "Für „wie die Decke“ brauche ich die Wandhöhe.", leer: true };
       else if (S.wand.h !== null && S.wand.h <= 0) e["wand.h"] = { msg: S.wand.h < 0 ? "Das Maß darf nicht negativ sein." : "Das Maß muss größer als 0 sein.", leer: false };
@@ -1373,18 +1849,24 @@ var Z = (function () {
   }
 
   // ---------- Navigation ----------
-  var SCHRITT = { teile: 1, bestliste: 1, befest: 2, teil: 2, "reihe-basis": 2, reihe: 2, wunsch: 3, kunde: 4, absichern: 5, bohren: 6, kontrolle: 6 };
+  var SCHRITT = { teile: 1, bestliste: 1, befest: 2, teil: 2, "reihe-basis": 2, reihe: 2, wunsch: 3, kunde: 4, absichern: 5, bohren: 6, kontrolle: 6,
+    "tv-platte": 1, "tv-dx": 2, "tv-dy": 2, "tv-pl": 2, "tv-geraet": 2, "tv-halter": 2, "tv-wo": 3, "tv-hoch": 4, "tv-wand": 5, "tv-krepp": 6, "tv-anz": 6, "tv-haken": 6, foto: 6,
+    "gd-fenster": 1, "gd-stange": 2, "gd-wand": 3, "gd-kreuz": 4, "gd-auf": 5 };
   function gehe(screen, merken) {
     if (merken !== false) S.hist.push(S.screen);
-    S.screen = screen; S.fokus = null; S.buf = ""; S.zeigeFehler = false;
+    S.screen = screen; S.fokus = null; S.buf = ""; S.zeigeFehler = false; S.mehr = false; S.tvMeldung = null; S.nochmal = false; S.dir = "vor";
     if (PLAN_SCREENS.indexOf(screen) >= 0) speicherePlan(true); else window.bpSpuelen();
     render(true);
   }
   function zurueck() {
+    S.dir = "zurueck";
+    if (S.screen === "tv-anz" && S.loch > 0) { S.loch--; S.erledigt[S.loch] = false; S.fokus = null; render(true); return; }
+    if (S.screen === "tv-haken") { S.screen = "tv-anz"; S.loch = Math.max(0, ergebnis().loecher.length - 1); S.erledigt[S.loch] = false; render(true); return; }
     if (S.screen === "bohren" && S.loch > 0) { S.loch--; S.fokus = null; render(true); return; }
+    if (S.screen === "kontrolle" && S.tv) { S.screen = "tv-haken"; render(true); return; }
     if (S.screen === "kontrolle") { S.screen = "bohren"; S.loch = Math.max(0, ergebnis().loecher.length - 1); render(true); return; }
     var z = S.hist.pop(); if (!z) return;
-    S.screen = z; S.fokus = null; S.buf = ""; S.zeigeFehler = false;
+    S.screen = z; S.fokus = null; S.buf = ""; S.zeigeFehler = false; S.mehr = false; S.tvMeldung = null; S.nochmal = false; S.dir = "zurueck";
     if (PLAN_SCREENS.indexOf(z) >= 0) speicherePlan(true); else window.bpSpuelen();
     render(true);
   }
@@ -1405,10 +1887,15 @@ var Z = (function () {
   var ICON_STIFT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   var ICON_MUELL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 
+  function planKnopf() {
+    var p = S.plan; if (!p) return "";
+    var text = p.gd ? "Gardine · Fenster " + fmt(p.gd.f) + " cm, Stange " + fmt(BP.gardineLaenge(p.gd)) + " cm" : esc(p.teil.name) + " · " + untertitel(p.teil);
+    return '<button class="weiter-plan" data-act="plan-weiter">Letzten Plan fortsetzen<span>' + text + '</span></button>';
+  }
   function sTeile() {
     var h = '<div class="titel-klein">Schritt 1</div><h1>Meine Teile</h1><p class="sub">Tippe ein Teil an. Die App merkt sich jedes Teil.</p>';
     if (S.teilHinweis) h += '<div class="hinweis" id="hinweis-teile">' + esc(S.teilHinweis) + '</div>';
-    if (S.plan) h += '<button class="weiter-plan" data-act="plan-weiter">Letzten Plan fortsetzen<span>' + esc(S.plan.teil.name) + ' · ' + untertitel(S.plan.teil) + '</span></button>';
+    h += planKnopf();
     h += '<div class="karte liste">';
     if (!S.teile.length) h += '<div class="leer">Noch kein Teil gemerkt. Lege dein erstes Teil an, zum Beispiel ein Logo oder einen Schrank.</div>';
     S.teile.forEach(function (t) {
@@ -1416,7 +1903,7 @@ var Z = (function () {
         '<button class="ikon" data-act="aendern" data-id="' + esc(t.id) + '" aria-label="Teil ändern">' + ICON_STIFT + '</button>' +
         '<button class="ikon rot" data-act="loeschen" data-id="' + esc(t.id) + '" aria-label="Teil löschen">' + ICON_MUELL + '</button></div>';
     });
-    h += '<button class="neu" data-act="neu"><span style="font-size:22px">+</span> Neues Teil</button></div>';
+    h += '<button class="neu" data-act="neu">' + ic("plus") + ' Neues Teil</button></div>';
     h += '<button class="link" data-act="best-liste" id="best-eintrag">Bestätigungen' + (S.best.length ? " (" + S.best.length + ")" : "") + '</button>';
     return h;
   }
@@ -1472,7 +1959,7 @@ var Z = (function () {
       h += '<div class="karte"><h2><span class="n">' + n3 + '</span>Maße der Löcher</h2>';
       h += sichtSeg(t);
       var zus = t.sicht === "hinten" ? " (von hinten gesehen)" : "", pl = plat ? " der Platte" : "";
-      if (plat) h += '<p class="klein" style="margin-bottom:2px">Gemessen vom Rand der Platte.</p>';
+      if (plat) h += '<p class="klein" style="margin-bottom:2px">Gemessen vom Rand der Platte.</p><div class="tipp" id="loecher-tipp">' + BP.TEXTE.nurLoecher + '</div>';
       if (t.muster === "zwei_oben") h += feldHtml("teil.abstand", "Abstand Loch zu Loch, Mitte zu Mitte", fl) + feldHtml("teil.links", "Linkes Loch vom linken Rand" + pl + zus, fl) + feldHtml("teil.oben", "Von oben", fl);
       else if (t.muster === "vier_ecken") h += feldHtml("teil.rand", "Vom Seitenrand" + pl + zus, fl) + feldHtml("teil.oben", "Von oben", fl) + feldHtml("teil.unten", "Von unten", fl);
       else if (t.muster === "mitte_oben") h += feldHtml("teil.oben", "Von oben", fl);
@@ -1482,7 +1969,7 @@ var Z = (function () {
           h += feldHtml("frei." + i + ".x", "von links" + zus, fl) + feldHtml("frei." + i + ".y", "von oben", fl);
         });
         if (sichtbarFehler("frei", fl)) h += '<p class="fehler links">' + esc(sichtbarFehler("frei", fl)) + '</p>';
-        h += '<button class="plus" data-act="frei-neu">+ Loch hinzufügen</button>';
+        h += '<button class="plus" data-act="frei-neu">' + ic("plus") + 'Loch hinzufügen</button>';
       }
       h += '</div>';
     }
@@ -1501,8 +1988,15 @@ var Z = (function () {
   function halterKarten(t, fl) {
     var h = '<div class="karte"><h2><span class="n">2</span>Platte</h2>';
     h += feldHtml("teil.pb", "Breite der Platte", fl) + feldHtml("teil.ph", "Höhe der Platte", fl);
-    h += '<p class="frage" style="margin-top:6px">Wie weit sitzt die Oberkante der Platte unter der Oberkante des Geräts?</p>';
-    h += feldHtml("teil.pOben", "Oberkante der Platte unter der Oberkante des Geräts", fl);
+    h += segHtml("plattevon", [{ v: "oben", t: "Von der Oberkante messen", on: t.pVon !== "unten" }, { v: "unten", t: "Von der Unterkante messen", on: t.pVon === "unten" }], "gruen");
+    if (t.pVon === "unten") {
+      h += '<p class="frage" style="margin-top:10px">Wie weit sitzt die Unterkante der Platte über der Unterkante des Geräts?</p>';
+      h += feldHtml("teil.pUnten", "Unterkante der Platte über der Unterkante des Geräts", fl);
+    } else {
+      h += '<p class="frage" style="margin-top:10px">Wie weit sitzt die Oberkante der Platte unter der Oberkante des Geräts?</p>';
+      h += feldHtml("teil.pOben", "Oberkante der Platte unter der Oberkante des Geräts", fl);
+    }
+    h += '<p class="klein" id="gewinde-hinweis">' + BP.TEXTE.gewinde + '</p><div class="tipp" id="liegend-tipp">' + BP.TEXTE.liegend + '</div>';
     h += segHtml("plattelage", [{ v: "mittig", t: "Platte mittig am Gerät", on: t.pMittig }, { v: "abstand", t: "Mit Abstand vom linken Rand des Geräts", on: !t.pMittig }]);
     if (!t.pMittig) h += feldHtml("teil.pRandL", "Abstand vom linken Rand des Geräts", fl);
     return h + '</div>' + musterKarten(t, fl, true);
@@ -1535,6 +2029,7 @@ var Z = (function () {
     var satz = { loecher: "Miss bis zur Mitte des Lochs.", schiene: "Miss bis zur Mitte des Lochs.", halterplatte: "Miss bis zur Mitte des Lochs.", aufhaenger: "Miss bis zum Aufhängepunkt.", traeger: t.variante === "konsolen" ? "Miss bis zur Mitte der Konsole." : "Miss bis zur Mitte des Bolzens." }[t.art];
     var h = '<div class="karte"><h2>Skizze' + (hinten ? " · Rückseite" : "") + '</h2><div id="skizze">' + Z.teilSkizze(t, {}) + '</div>';
     h += '<p class="text" style="margin-top:8px"><b>' + satz + '</b></p>';
+    if (t.art === "halterplatte") h += '<p class="klein" id="mitte-hinweis">Das Kreuz in der Skizze ist die Gerätemitte.</p>';
     if (hinten) {
       h += '<p class="klein">Von hinten ist das Lochbild gespiegelt. So sitzt es an der Wand, von vorn gesehen:</p>';
       if (BP.lochPunkte(t)) h += '<div id="skizze-vorn">' + Z.teilSkizze(t, { vorn: true, masse: false }) + '</div>';
@@ -1544,6 +2039,7 @@ var Z = (function () {
   function sTeil() {
     var t = S.teil, fl = fehlerListe(), art = t.art;
     var T = { loecher: "Löcher im Teil", schiene: "Schiene", aufhaenger: "Aufhänger", halterplatte: "Halterplatte", traeger: "Träger" }[art];
+    if (S.alltag === art) T = { schiene: "Hängeschrank", aufhaenger: "Bild oder Spiegel", traeger: "Regal" }[art] || T;
     var h = '<div class="titel-klein">Schritt 2 · ' + T + '</div><h1>' + (S.neu ? "Neues Teil" : "Teil ändern") + '</h1>';
     var l1 = { halterplatte: ["Gerät", "Breite", "Höhe"], traeger: ["Brett", "Breite", "Stärke"] }[art] || ["Teil", "Breite", "Höhe"];
     h += '<div class="karte"><h2><span class="n">1</span>' + l1[0] + '</h2>' + nameFeld(fl) + feldHtml("teil.b", l1[1], fl) + feldHtml("teil.h", l1[2], fl) + '</div>';
@@ -1580,7 +2076,7 @@ var Z = (function () {
     liste.forEach(function (t) {
       h += '<div class="teilzeile"><button class="teilknopf" data-act="reihe-teil" data-id="' + esc(t.id) + '">' + Z.mini(t) + '<div style="min-width:0"><div class="t">' + esc(t.name) + '</div><div class="s">' + untertitel(t) + '</div></div></button></div>';
     });
-    return h + '<button class="neu" data-act="reihe-neu"><span style="font-size:22px">+</span> Neues Teil</button></div>';
+    return h + '<button class="neu" data-act="reihe-neu">' + ic("plus") + ' Neues Teil</button></div>';
   }
   function sReihe() {
     var t = S.teil, fl = fehlerListe(), b = t.basis;
@@ -1599,7 +2095,7 @@ var Z = (function () {
   var HOEHE_KANTEN = [["unten", "Unterkante"], ["mitte", "Mitte"], ["oben", "Oberkante"]];
   var SEITE_KANTEN = [["links", "linke Kante"], ["mitte", "Mitte"], ["rechts", "rechte Kante"]];
   function vorschauHtml() {
-    return '<div class="vorschau" id="vorschau">' + Z.wandSkizze({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, W: 354, H: 150, modus: "wunsch" }) + '</div>';
+    return '<div class="vorschau" id="vorschau">' + Z.wandSkizze({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, W: 354, H: 150, modus: "wunsch", dosen: S.dosen, zone: S.zone }) + '</div>';
   }
   function sWunsch() {
     var w = S.wunsch, fl = fehlerListe();
@@ -1609,11 +2105,24 @@ var Z = (function () {
     var seiteKanten = S.teil.art === "reihe" ? [["links", "linke Kante der Reihe"], ["mitte", "Mitte der Reihe"], ["rechts", "rechte Kante der Reihe"]] : SEITE_KANTEN;
     h += vorschauHtml();
     h += '<div class="karte blau"><h2><span class="n">1</span>Höhe</h2>';
-    h += '<div class="chips">' + HOEHE_KANTEN.map(function (k) { return '<button class="chip' + (w.hKante === k[0] ? " on" : "") + '" data-act="hkante" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
-    h += '<div class="satz" style="margin-top:10px">' + feldHtml("wunsch.hWert", "Höhe", fl, { satz: true }) + '</div>';
-    h += '<div class="chips">' + [["boden", "vom Boden"], ["decke", "von der Decke"]].map(function (k) { return '<button class="chip' + (w.hBezug === k[0] ? " on" : "") + '" data-act="hbezug" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div></div>';
+    var nachAuge = S.teil.art === "halterplatte" && w.hArt === "auge";
+    if (S.teil.art === "halterplatte") h += segHtml("hart", [{ v: "hoehe", t: "Höhe des Geräts", on: !nachAuge }, { v: "auge", t: "Nach Augenhöhe", on: nachAuge }], "blau");
+    if (nachAuge) {
+      h += '<p class="frage" style="margin-top:10px">Augenhöhe im Sitzen (vom Boden)</p>';
+      h += '<div class="satz" style="margin-top:6px">' + feldHtml("wunsch.auge", "Augenhöhe im Sitzen (vom Boden)", fl, { satz: true }) + '</div>';
+      h += '<div class="chips">' + [["mitte", "Augen auf Bildmitte"], ["drittel", "Augen aufs obere Drittel"]].map(function (k) { return '<button class="chip' + (w.augeWo === k[0] ? " on" : "") + '" data-act="augewo" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
+      h += '<p class="klein" id="auge-uneinig">' + BP.TEXTE.augeUneinig + '</p>';
+      var pa = BP.platz(S.teil, Object.assign({}, w, { sWert: w.sWert === null ? 0 : w.sWert, mittig: false }), { b: null, h: null });
+      if (pa && w.auge !== null) { var ua = BP.umriss(S.teil, pa); h += '<p class="klein" id="auge-ergebnis">Daraus: Unterkante des Geräts ' + fmt(ua.vMin) + ' cm, Oberkante ' + fmt(ua.vMax) + ' cm vom Boden.</p>'; }
+      h += '<div class="tipp" id="auge-tipp">' + BP.TEXTE.augeTipp + '</div>';
+    } else {
+      h += '<div class="chips">' + HOEHE_KANTEN.map(function (k) { return '<button class="chip' + (w.hKante === k[0] ? " on" : "") + '" data-act="hkante" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
+      h += '<div class="satz" style="margin-top:10px">' + feldHtml("wunsch.hWert", "Höhe", fl, { satz: true }) + '</div>';
+      h += '<div class="chips">' + [["boden", "vom Boden"], ["decke", "von der Decke"]].map(function (k) { return '<button class="chip' + (w.hBezug === k[0] ? " on" : "") + '" data-act="hbezug" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
+    }
+    h += '</div>';
     h += '<div class="karte blau"><h2><span class="n">2</span>Seite</h2>';
-    h += '<button class="schnell' + (w.mittig ? " on" : "") + '" data-act="mittig">' + (w.mittig ? "✓ " : "") + 'mittig an der Wand</button>';
+    h += '<button class="schnell' + (w.mittig ? " on" : "") + '" data-act="mittig">' + (w.mittig ? ic("haken") : "") + 'mittig an der Wand</button>';
     if (!w.mittig) {
       h += '<div class="chips">' + seiteKanten.map(function (k) { return '<button class="chip' + (w.sKante === k[0] ? " on" : "") + '" data-act="skante" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>';
       h += '<div class="satz" style="margin-top:10px">' + feldHtml("wunsch.sWert", "Seite", fl, { satz: true }) + '</div>';
@@ -1622,18 +2131,42 @@ var Z = (function () {
     h += '</div>';
     var nB = w.mittig || S.zeigeWB || S.wand.b !== null, nH = S.zeigeWH || S.wand.h !== null;
     h += '<div class="karte"><h2><span class="n">3</span>Wand, nur wenn nötig</h2>';
-    if (nB) h += feldHtml("wand.b", w.mittig ? "Wandbreite (für „mittig“)" : "Wandbreite (zum Umrechnen)", fl); else h += '<button class="plus" data-act="wand-b">+ Wandbreite angeben</button>';
-    if (nH) h += feldHtml("wand.h", "Wandhöhe (zum Umrechnen)", fl); else h += '<button class="plus" data-act="wand-h">+ Wandhöhe angeben</button>';
+    if (nB) h += feldHtml("wand.b", w.mittig ? "Wandbreite (für „mittig“)" : "Wandbreite (zum Umrechnen)", fl); else h += '<button class="plus" data-act="wand-b">' + ic("plus") + 'Wandbreite angeben</button>';
+    if (nH) h += feldHtml("wand.h", "Wandhöhe (zum Umrechnen)", fl); else h += '<button class="plus" data-act="wand-h">' + ic("plus") + 'Wandhöhe angeben</button>';
     h += '<p class="klein">Ohne Wandmaß kann ich später nicht auf die andere Seite oder zwischen Boden und Decke umrechnen.</p></div>';
+    h += dosenKarte(fl);
     h += '<button class="gross orange" data-act="wunsch-weiter" id="btn-weiter">Weiter</button>';
     return h;
+  }
+
+  // Steckdosen und Schalter (freiwillig, aufklappbar)
+  function dosenKarte() {
+    var fl = arguments[0], offen = S.zeigeDosen || S.dosen.length > 0;
+    var h = '<div class="karte" id="dosen"><button class="aufklapp" data-act="dosen-auf" aria-expanded="' + offen + '"><span>Steckdosen und Schalter (freiwillig)</span><i>' + ic(offen ? "minus" : "plus") + '</i></button>';
+    if (!offen) return h + '</div>';
+    S.dosen.forEach(function (d, i) {
+      h += '<div class="zeile" style="border-top:1px solid var(--line)"><div class="lab"><b>Steckdose oder Schalter ' + (i + 1) + '</b></div><button class="ikon rot" data-act="dose-weg" data-v="' + i + '" aria-label="Steckdose ' + (i + 1) + ' entfernen" style="height:48px">' + ICON_MUELL + '</button></div>';
+      h += feldHtml("dose." + i + ".u", "Mitte von der linken Wandecke", fl) + feldHtml("dose." + i + ".v", "Mitte über dem Boden", fl);
+    });
+    if (S.dosen.length < BP.MAX_DOSEN) h += '<button class="plus" data-act="dose-neu">' + ic("plus") + 'Steckdose oder Schalter hinzufügen</button>';
+    h += feldHtml("zone", "Warnzone je Seite", fl);
+    h += '<p class="klein" id="zone-annahme">' + BP.TEXTE.zoneAnnahme + '</p>';
+    if (S.dosen.length && !S.wunsch.mittig && S.wunsch.sBezug === "rechts" && !(S.wand.b > 0)) h += '<p class="klein" id="zone-wandbreite">Ohne Wandbreite kann ich die Warnung nicht prüfen.</p>';
+    return h + '</div>';
   }
 
   var HAKEN = ["Leitungen geprüft", "Wand und Dübel passen", "Gegenmaß nehme ich vor dem Bohren"];
   function sAbsichern() {
     var fl = fehlerListe(), alle = S.haken.every(Boolean);
     var h = '<div class="titel-klein">Schritt 5</div><h1>Kurz absichern</h1><p class="sub">Das prüfst du. Die App prüft keine Wand.</p>';
-    h += '<div class="karte">' + HAKEN.map(function (t, i) { return '<button class="haken' + (S.haken[i] ? " on" : "") + '" data-act="haken" data-v="' + i + '" role="checkbox" aria-checked="' + !!S.haken[i] + '"><i>✓</i>' + t + '</button>'; }).join("") + '</div>';
+    h += '<div class="karte">' + HAKEN.map(function (t, i) { return '<button class="haken' + (S.haken[i] ? " on" : "") + '" data-act="haken" data-v="' + i + '" role="checkbox" aria-checked="' + !!S.haken[i] + '"><i>' + ic("haken") + '</i>' + t + '</button>'; }).join("") + '</div>';
+    h += '<div class="karte" id="wandart"><h2>Wandart (freiwillig)</h2><div class="kacheln wand">' + BP.WANDARTEN.map(function (a) { return '<button class="kachel klein' + (S.wandart === a.v ? " on" : "") + '" data-act="wandart" data-v="' + a.v + '" aria-pressed="' + (S.wandart === a.v) + '"><b style="font-size:15px">' + a.t + '</b></button>'; }).join("") + '</div>';
+    if (S.wandart) h += '<div class="tipp" id="wand-hinweis">' + esc(BP.wandartHinweis(S.wandart)) + '</div>';
+    if (S.teil.art === "halterplatte") {
+      h += '<button class="schalter' + (S.schwenk ? " on" : "") + '" data-act="schwenk" role="switch" aria-checked="' + S.schwenk + '"><span>Schwenkarm</span><i></i></button>';
+      if (S.schwenk) h += '<div class="tipp" id="schwenk-hinweis">' + BP.TEXTE.schwenk + '</div>';
+    }
+    h += '</div>';
     h += '<div class="karte"><h2>Ausrichten</h2>' + segHtml("ausrichten", [{ v: "wasserwaage", t: "nach Wasserwaage", on: S.ausrichten === "wasserwaage" }, { v: "decke", t: "wie die Decke", on: S.ausrichten === "decke" }], "gruen");
     if (S.ausrichten === "decke") {
       h += '<p class="klein" style="margin-bottom:4px">Miss den Abstand zur Decke links und rechts. Nur als Hinweis, wie schief sie ist. Im Bohrmodus bekommt jedes Loch sein Maß von der Decke.</p>';
@@ -1666,8 +2199,11 @@ var Z = (function () {
     var um = BP.umschalter(S.wand);
     var anzS = um.seite ? S.anz.seite : "gemessen", anzB = um.bezug ? S.anz.bezug : "gemessen";
     var m = BP.anzeigeMass(l, { seite: anzS === "andere" ? "andere" : "", bezug: !dk && anzB === "andere" ? "andere" : "" }) || BP.anzeigeMass(l, {});
-    var h = '<div class="lab-h"><span><em>' + (S.loch === 0 ? "Start-Loch" : "Loch " + l.nr) + '</em> · ' + l.nr + ' von ' + n + (er.teile > 1 ? ' · Teil ' + (l.ti + 1) + ' von ' + er.teile : '') + '</span><span style="color:var(--dim)">' + (S.erledigt.filter(Boolean).length) + ' angezeichnet</span></div>';
-    h += '<div class="karte wandkarte" id="wandkarte">' + Z.wandSkizze({ teil: S.teil, wunsch: w, wand: S.wand, W: 354, H: 190, modus: "bohren", ergebnis: er, aktiv: S.loch, erledigt: S.erledigt }) + '</div>';
+    var h = S.teil.art === "halterplatte" ? '<p class="bohre-n" id="bohre-n">Du bohrst ' + n + (n === 1 ? " Loch" : " Löcher") + '</p>' : "";
+    h += '<div class="lab-h"><span><em>' + (S.loch === 0 ? "Start-Loch" : "Loch " + l.nr) + '</em> · ' + l.nr + ' von ' + n + (er.teile > 1 ? ' · Teil ' + (l.ti + 1) + ' von ' + er.teile : '') + '</span><span style="color:var(--dim)">' + (S.erledigt.filter(Boolean).length) + ' angezeichnet</span></div>';
+    h += '<div class="karte wandkarte" id="wandkarte">' + Z.wandSkizze({ teil: S.teil, wunsch: w, wand: S.wand, W: 354, H: 190, modus: "bohren", ergebnis: er, aktiv: S.loch, erledigt: S.erledigt, dosen: S.dosen, zone: S.zone }) + '</div>';
+    var wn = BP.warnungen(er, S.dosen, S.zone, S.wand).filter(function (x) { return x.nr === l.nr; })[0];
+    if (wn) h += '<div class="hinweis rot" id="warnung">' + esc(wn.text) + '</div>';
     var uUmg = m.uUmgerechnet ? (ueberText(true, false) || true) : false;
     var vWert = m.v, vVon = BEZ_WORT[m.vBez], vUmg = m.vUmgerechnet ? (ueberText(false, true) || true) : false;
     if (dk) { var vd = BP.vonDecke(l); if (vd) { vWert = vd.v; vVon = "von der Decke"; vUmg = vd.umgerechnet ? (ueberText(false, true) || true) : false; } }
@@ -1693,7 +2229,7 @@ var Z = (function () {
     h += '</div>';
     var tp = BP.tippBohren(l.nr);
     if (tp) h += '<div class="tipp" id="tipp">' + esc(tp) + '</div>';
-    h += '<button class="gross gruen" data-act="angezeichnet" id="btn-angezeichnet">Angezeichnet ✓</button>';
+    h += '<button class="gross gruen" data-act="angezeichnet" id="btn-angezeichnet">Angezeichnet' + ic("haken") + '</button>';
     return h;
   }
   function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -1708,11 +2244,13 @@ var Z = (function () {
   function sKontrolle() {
     var er = ergebnis(); if (!er) return "";
     var h = '<div class="titel-klein">Schritt 6 · Kontrolle</div><h1>Zum Nachmessen</h1><p class="sub">Miss diese Abstände zwischen den angezeichneten Punkten nach.</p>';
-    h += '<div class="karte wandkarte">' + Z.wandSkizze({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, W: 354, H: 190, modus: "kontrolle", ergebnis: er }) + '</div>';
+    h += '<div class="karte wandkarte">' + Z.wandSkizze({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, W: 354, H: 190, modus: "kontrolle", ergebnis: er, dosen: S.dosen, zone: S.zone }) + '</div>';
+    var wns = BP.warnungen(er, S.dosen, S.zone, S.wand);
+    if (wns.length) h += '<div id="warnungen">' + wns.map(function (x) { return '<div class="hinweis rot">' + esc(x.text) + '</div>'; }).join("") + '</div>';
     h += '<div class="karte" id="kontrolle">';
     er.kontrolle.forEach(function (k) {
-      if (k.art === "teil") h += '<div class="kontrollzeile"><span>Teil ' + k.t1 + ' ↔ ' + k.t2 + '</span> <span class="art">erstes Loch zu erstem Loch</span> <b>' + fmt(k.d) + ' cm</b></div>';
-      else h += '<div class="kontrollzeile"><span>Loch ' + k.a + ' ↔ ' + k.b + '</span> <span class="art">' + k.art + '</span> <b>' + fmt(k.d) + ' cm</b></div>';
+      if (k.art === "teil") h += '<div class="kontrollzeile"><span>Teil ' + k.t1 + ' zu ' + k.t2 + '</span> <span class="art">erstes Loch zu erstem Loch</span> <b>' + fmt(k.d) + ' cm</b></div>';
+      else h += '<div class="kontrollzeile"><span>Loch ' + k.a + ' zu ' + k.b + '</span> <span class="art">' + k.art + '</span> <b>' + fmt(k.d) + ' cm</b></div>';
     });
     h += '</div><button class="gross gruen" data-act="fertig-plan" id="btn-fertig">Fertig</button>';
     return h;
@@ -1730,7 +2268,7 @@ var Z = (function () {
       h += '<button class="gross orange" data-act="kunde-weiter" id="btn-weiter">Weiter</button>';
     } else {
       h += '<div class="karte" style="margin-top:12px"><div class="zeile"><div class="lab">Notiz (z. B. Raum)</div><input id="f-notiz" class="name" type="text" maxlength="' + BP.MAX_NOTIZ + '" value="' + esc(S.notiz) + '" placeholder="freiwillig" autocomplete="off" enterkeyhint="done"></div></div>';
-      h += '<button class="gross blau" data-act="kunde-ja" id="btn-ja">Kunde sagt Ja ✓</button>';
+      h += '<button class="gross blau" data-act="kunde-ja" id="btn-ja">Kunde sagt Ja' + ic("haken") + '</button>';
       h += '<button class="link" data-act="kunde-ohne" id="btn-ohne">Ohne Bestätigung weiter</button>';
     }
     return h;
@@ -1755,18 +2293,441 @@ var Z = (function () {
     return h + '</div>';
   }
 
+
+  // ---------- Symbole (Linien, wie Apples eigene Symbole; weiß auf farbigem Feld) ----------
+  var IPFAD = {
+    haken: '<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+    zurueck: '<path d="M15 4.5l-7.5 7.5 7.5 7.5"/>', teilen: '<path d="M8 9H6v11h12V9h-2M12 3v12M8.5 6.5L12 3l3.5 3.5"/>', mehr: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
+    tv: '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20h8M12 16.5V20"/>', bild: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 17l4.5-5 3 3 2-2L19 17"/><circle cx="15.5" cy="8.5" r="1.4"/>',
+    regal: '<path d="M3 7h18M3 13h18M3 19h18M6 7V4M10 7V5M15 13v-3M18 13V9"/>', schrank: '<rect x="4" y="3" width="16" height="15" rx="1.5"/><path d="M12 3v15M10 11H9M15 11h-1"/>',
+    tasche: '<path d="M4 8h16l-1.2 12H5.2zM9 8a3 3 0 0 1 6 0"/>', kamera: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/>', welle: '<path d="M5 12h2M9 8v8M13 5v14M17 9v6M21 12h-2"/>',
+    block: '<rect x="3" y="5" width="8" height="6" fill="currentColor"/><rect x="13" y="5" width="8" height="6" fill="currentColor"/><rect x="7" y="13" width="10" height="6" fill="currentColor"/>', frage: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".8" fill="currentColor"/>',
+    lineal: '<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>', stift: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>', krepp: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+    waage: '<rect x="2.5" y="8.5" width="19" height="7" rx="1.5"/><circle cx="12" cy="12" r="1.8"/><path d="M7 8.5v7M17 8.5v7"/>', sucher: '<rect x="8" y="2.5" width="8" height="19" rx="2"/><path d="M12 6.5v3M10 16h4"/>',
+    bohrer: '<path d="M3 8h11v6H3zM14 9.5h5l2 1.5-2 1.5h-5M6 14v6h3.5v-6"/>', halter: '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="8.5" r="1.1"/><circle cx="8.5" cy="15.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/>',
+    gardine: '<path d="M2.5 5h19M5 5v14.5h4c0-6 .8-10.5 2.5-14.5M19 5v14.5h-4c0-6-.8-10.5-2.5-14.5"/>',
+    schraube: '<path d="M6 4h12M12 4v16M9 8l6 2M9 12l6 2M9 16l6 2"/>', stuetze: '<path d="M4 20h16M7 20V8l10 12"/>'
+  };
+  function ic(name, klasse) { return '<svg' + (klasse ? ' class="' + klasse + '"' : "") + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IPFAD[name] + '</svg>'; }
+  var PFEIL = '<svg class="pfeil" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function zelle(sym, farbe, titel, klein, att, ohnePfeil) {
+    return '<button class="zelle" ' + att + '><span class="sym b-' + farbe + '">' + ic(sym) + '</span><span class="x">' + titel + (klein ? '<small>' + klein + '</small>' : "") + '</span>' + (ohnePfeil ? "" : PFEIL) + '</button>';
+  }
+
+  // ---------- Fernseher: ein Bildschirm pro Frage ----------
+  var TV_MUSTER = ["vier_ecken", "zwei_neben", "zwei_uebereinander", "anders"];
+  function tvNeu() {
+    return { platte: "habe", muster: null, dx: null, dy: null, pb: null, ph: null, frei: [{ x: null, y: null }], b: null, h: null, pUnten: null, pRandL: null, versatz: false,
+      wo: "mittig", wandB: null, mitte: null, hModus: "auge", auge: null, augeWo: "mitte", hKante: "unten", hWert: null, teilId: null };
+  }
+  function sauberTv(r) {
+    if (!r || typeof r !== "object") return null;
+    var z = function (v) { return typeof v === "number" && isFinite(v) && Math.floor(v) === v && Math.abs(v) <= 9999990 ? v : null; };
+    var t = tvNeu();
+    t.platte = r.platte === "nicht" ? "nicht" : "habe";
+    t.muster = TV_MUSTER.indexOf(r.muster) >= 0 ? r.muster : null;
+    ["dx", "dy", "pb", "ph", "b", "h", "pUnten", "pRandL", "wandB", "mitte", "auge", "hWert"].forEach(function (k) { t[k] = z(r[k]); });
+    t.versatz = r.versatz === true;
+    t.wo = ["mittig", "moebel", "selbst"].indexOf(r.wo) >= 0 ? r.wo : "mittig";
+    t.hModus = r.hModus === "hoehe" ? "hoehe" : "auge"; t.augeWo = r.augeWo === "drittel" ? "drittel" : "mitte";
+    t.hKante = ["unten", "mitte", "oben"].indexOf(r.hKante) >= 0 ? r.hKante : "unten";
+    t.frei = Array.isArray(r.frei) && r.frei.length ? r.frei.slice(0, 20).map(function (q) { return { x: z(q && q.x), y: z(q && q.y) }; }) : [{ x: null, y: null }];
+    t.teilId = typeof r.teilId === "string" && r.teilId.length < 60 ? r.teilId : null;
+    return t;
+  }
+  // Teil "Fernseher" aus den Antworten. Die Wandplatte wird als Rechteck zwischen den Lochmitten gedacht, die Unterkante der Platte liegt dann auf dem unteren Loch.
+  function tvTeil() {
+    var tv = S.tv, t = BP.neuesTeil("halterplatte");
+    if (tv.teilId) t.id = tv.teilId; else tv.teilId = t.id;
+    t.name = "Fernseher"; t.b = tv.b; t.h = tv.h; t.sicht = "vorn"; t.pVon = "unten"; t.pUnten = tv.pUnten;
+    t.pMittig = !tv.versatz; t.pRandL = tv.versatz ? tv.pRandL : null;
+    if (tv.platte !== "habe") return t;
+    if (tv.muster === "vier_ecken") { t.pb = tv.dx; t.ph = tv.dy; t.muster = "vier_ecken"; t.rand = 0; t.oben = 0; t.unten = 0; }
+    else if (tv.muster === "zwei_neben") { t.pb = tv.dx; t.ph = 1; t.muster = "frei"; t.frei = [{ x: 0, y: 1 }, { x: tv.dx, y: 1 }]; }
+    else if (tv.muster === "zwei_uebereinander") { t.pb = 1; t.ph = tv.dy; t.muster = "frei"; t.frei = [{ x: 0, y: 0 }, { x: 0, y: tv.dy }]; }
+    else if (tv.muster === "anders") { t.pb = tv.pb; t.ph = tv.ph; t.muster = "frei"; t.frei = clone(tv.frei); }
+    return t;
+  }
+  function tvBauen() {
+    var tv = S.tv, w = BP.neuerWunsch();
+    if (tv.hModus === "hoehe") { w.hArt = "hoehe"; w.hKante = tv.hKante; w.hWert = tv.hWert; w.hBezug = "boden"; }
+    else { w.hArt = "auge"; w.auge = tv.auge; w.augeWo = tv.augeWo; }
+    if (tv.wo === "mittig") w.mittig = true; else { w.mittig = false; w.sKante = "mitte"; w.sWert = tv.mitte; w.sBezug = "links"; }
+    S.teil = tvTeil(); S.wunsch = w; S.wand = { b: tv.wandB, h: null };
+    S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.neu = false; S.wunschFuer = S.teil.id;
+  }
+  function tvNeuStart(platteDa) {
+    S.tv = tvNeu(); neuerWandKram(); S.teil = null; S.erledigt = []; S.loch = 0; S.haken = [false, false, false]; S.hist = []; S.wunschFuer = null; S.bestPlan = null;
+    void platteDa;
+  }
+  function tvErsteMessung() {
+    var tv = S.tv;
+    if (tv.platte !== "habe") return "tv-geraet";
+    if (tv.muster === "anders") return "tv-pl";
+    return tv.muster === "zwei_uebereinander" ? "tv-dy" : "tv-dx";
+  }
+  function tvNaechster(sc) {
+    var tv = S.tv;
+    if (sc === "tv-platte") return tvErsteMessung();
+    if (sc === "tv-dx") return tv.muster === "vier_ecken" ? "tv-dy" : "tv-geraet";
+    if (sc === "tv-dy" || sc === "tv-pl") return "tv-geraet";
+    if (sc === "tv-geraet") return tv.platte === "habe" ? "tv-halter" : "tv-wo";
+    if (sc === "tv-halter") return "tv-wo";
+    if (sc === "tv-wo") return "tv-hoch";
+    if (sc === "tv-hoch") return "tv-wand";
+    return "tv-krepp";
+  }
+  function tvMass(e, key, v, mitNull) {
+    if (v === null || v === undefined) e[key] = { msg: "Bitte ein Maß eingeben.", leer: true };
+    else if (v < 0) e[key] = { msg: "Das Maß darf nicht negativ sein.", leer: false };
+    else if (!mitNull && v === 0) e[key] = { msg: "Das Maß muss größer als 0 sein.", leer: false };
+  }
+  function tvFehler(sc) {
+    var e = {}, tv = S.tv; if (!tv) return e;
+    if (sc === "tv-platte") { if (tv.platte === "habe" && !tv.muster) e["tv.muster"] = { msg: "Bitte ein Lochbild antippen.", leer: true }; }
+    else if (sc === "tv-dx") tvMass(e, "tv.dx", tv.dx);
+    else if (sc === "tv-dy") tvMass(e, "tv.dy", tv.dy);
+    else if (sc === "tv-pl") { tvMass(e, "tv.pb", tv.pb); tvMass(e, "tv.ph", tv.ph); tv.frei.forEach(function (q, i) { tvMass(e, "tvfrei." + i + ".x", q.x, true); tvMass(e, "tvfrei." + i + ".y", q.y, true); }); }
+    else if (sc === "tv-geraet") { tvMass(e, "tv.b", tv.b); tvMass(e, "tv.h", tv.h); }
+    else if (sc === "tv-halter") { tvMass(e, "tv.pUnten", tv.pUnten, true); if (tv.versatz) tvMass(e, "tv.pRandL", tv.pRandL, true); }
+    else if (sc === "tv-wo") {
+      if (tv.wo === "mittig") tvMass(e, "tv.wandB", tv.wandB); else { tvMass(e, "tv.mitte", tv.mitte); if (tv.wandB !== null) tvMass(e, "tv.wandB", tv.wandB); }
+      S.dosen.forEach(function (d, i) { if (d.u !== null && d.u < 0) e["dose." + i + ".u"] = { msg: "Das Maß darf nicht negativ sein.", leer: false }; });
+    }
+    else if (sc === "tv-hoch") { if (tv.hModus === "hoehe") tvMass(e, "tv.hWert", tv.hWert, true); else tvMass(e, "tv.auge", tv.auge); }
+    return e;
+  }
+  // Prüfungen mit der Rechnung; liefert den ersten Satz, wenn etwas nicht zusammenpasst
+  function tvPlausibel(sc) {
+    var tv = S.tv, t, r, k;
+    if ((sc === "tv-geraet" || sc === "tv-halter") && tv.platte === "habe") {
+      t = tvTeil();
+      if (sc === "tv-geraet" || tv.pUnten !== null) { r = BP.pruefeTeil(t).e; for (k in r) if (!r[k].leer && ["pb", "ph", "pUnten", "pRandL"].indexOf(k) >= 0) return r[k].msg; }
+    }
+    if (sc === "tv-hoch") {
+      tvBauen();
+      if (tv.platte === "habe") { r = BP.pruefeTeil(S.teil).e; for (k in r) if (!r[k].leer) return r[k].msg; }
+      r = BP.pruefeWunsch(S.teil, S.wunsch, S.wand).e; for (k in r) if (!r[k].leer) return r[k].msg;
+    }
+    return null;
+  }
+  function tvWeiter() {
+    S.fokus = null;
+    var e = tvFehler(S.screen);
+    if (Object.keys(e).length) { S.zeigeFehler = true; render(); return; }
+    var m = tvPlausibel(S.screen);
+    if (m) { S.tvMeldung = m; render(); return; }
+    if (S.screen === "tv-wand") { tvBauen(); gehe("tv-krepp"); return; }
+    gehe(tvNaechster(S.screen));
+  }
+  function tvKopf(titel, sub, klein) {
+    return (klein ? '<div class="titel-klein">' + klein + '</div>' : "") + '<h1>' + titel + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : "");
+  }
+  function hilfeLink(typ) { return '<button class="link orange" data-act="hilfe" data-v="' + typ + '" id="hilfe-link">' + ic("frage") + 'Ich weiß es nicht</button>'; }
+  function tvMeldungHtml() { return S.tvMeldung ? '<p class="fehler links" id="tv-meldung" style="padding-top:10px">' + esc(S.tvMeldung) + '</p>' : ""; }
+  function weiterKnopf(text) { return '<button class="gross orange" data-act="tv-weiter" id="btn-weiter">' + (text || "Weiter") + '</button>'; }
+  function nochmalHinweis() { return S.nochmal ? '<div class="hinweis" id="nochmal">Noch mal messen. Prüfe die Maße und tippe sie neu ein.</div>' : ""; }
+
+  function sStart() {
+    var h = '<h1 style="margin-top:14px">Was willst du aufhängen?</h1>';
+    h += planKnopf();
+    h += '<div class="gruppe" id="start-liste">' +
+      zelle("tv", "orange", "Fernseher", "", 'data-act="start-tv"') + zelle("bild", "blau", "Bild oder Spiegel", "", 'data-act="start-art" data-v="aufhaenger"') +
+      zelle("regal", "braun", "Regal", "", 'data-act="start-art" data-v="traeger"') + zelle("schrank", "indigo", "Hängeschrank", "", 'data-act="start-art" data-v="schiene"') + zelle("gardine", "teal", "Gardine", "", 'data-act="start-gd"') +
+      zelle("mehr", "grau", "Etwas anderes", "", 'data-act="start-anders"') + '</div>';
+    h += '<div class="gruppe">' + zelle("tasche", "gruen", "Das brauchst du", "Maßband, Bleistift, Kreppband und mehr", 'data-act="brauchst"') + '</div>';
+    h += '<button class="mehr-link" data-act="mehr" id="mehr-link">Mehr</button>';
+    return h;
+  }
+  function sBrauchst() {
+    var l = [["lineal", "orange", "Maßband"], ["stift", "gelb", "Bleistift"], ["krepp", "braun", "Kreppband"], ["waage", "gruen", "Wasserwaage"], ["sucher", "rot", "Leitungssucher"], ["bohrer", "indigo", "Bohrmaschine"], ["halter", "blau", "Die Halterung mit Anleitung"], ["schraube", "grau", "Dübel und Schrauben laut Anleitung"]];
+    var h = tvKopf("Das brauchst du", "Leg dir das vorher bereit.");
+    h += '<div class="gruppe" id="brauchst-liste">' + l.map(function (x) { return '<div class="zelle"><span class="sym b-' + (x[1] === "gelb" ? "orange" : x[1]) + '">' + ic(x[0]) + '</span><span class="x">' + x[2] + '</span></div>'; }).join("") + '</div>';
+    return h;
+  }
+  function sMehr() {
+    var h = tvKopf("Mehr", "Für Profis: alle Befestigungsarten, gemerkte Teile und Bestätigungen.");
+    h += '<div class="gruppe">' + zelle("schrank", "grau", "Meine Teile", "Gemerkte Teile und Reihen", 'data-act="mehr-teile"') + zelle("plus", "grau", "Neues Teil", "Alle Befestigungsarten, auch Reihe und Träger", 'data-act="mehr-neu"') + zelle("haken", "grau", "Bestätigungen" + (S.best.length ? " (" + S.best.length + ")" : ""), "Kunde sagt Ja", 'data-act="best-liste"') + '</div>';
+    return h;
+  }
+  function sTvPlatte() {
+    var tv = S.tv, h = tvKopf("Die Wandplatte", "Das ist der Teil der Halterung, der an die Wand kommt.");
+    h += segHtml("tv-platte", [{ v: "habe", t: "Habe ich", on: tv.platte === "habe" }, { v: "nicht", t: "Noch nicht", on: tv.platte === "nicht" }]);
+    if (tv.platte === "habe") {
+      h += '<div class="kacheln" style="margin-top:14px" id="lochbilder">' + [["vier_ecken", "4 Ecken"], ["zwei_neben", "2 nebeneinander"], ["zwei_uebereinander", "2 übereinander"], ["anders", "Anders"]].map(function (m) {
+        return '<button class="kachel klein' + (tv.muster === m[0] ? " on" : "") + '" data-act="tv-muster" data-v="' + m[0] + '" aria-pressed="' + (tv.muster === m[0]) + '"><span class="lb">' + Z.lochbild(m[0]) + '</span><b>' + m[1] + '</b></button>';
+      }).join("") + '</div>';
+      var f = sichtbarFehler("tv.muster", fehlerListe()); if (f) h += '<p class="fehler links" style="padding-top:8px">' + esc(f) + '</p>';
+    } else h += '<div class="hinweis" id="ohne-platte">Ohne die Wandplatte der Halterung kann ich keine Bohrpunkte zeigen.</div><p class="klein">Die Krepp-Probe, der Umriss des Fernsehers an der Wand, geht trotzdem.</p>';
+    h += hilfeLink("platte") + weiterKnopf();
+    return h;
+  }
+  function sTvAbstand(achse) {
+    var tv = S.tv, fl = fehlerListe(), key = achse === "h" ? "tv.dx" : "tv.dy", typ = achse === "h" ? "platte-h" : "platte-v";
+    var folgt = achse === "h" && tv.muster === "vier_ecken";
+    var h = nochmalHinweis() + tvKopf("Miss diesen Abstand", "Von Mitte Loch zu Mitte Loch.");
+    h += '<div class="karte" id="messkarte" style="padding:8px">' + Z.messbild(typ, { muster: tv.muster }) + '</div>';
+    h += '<div class="karte">' + feldHtml(key, achse === "h" ? "Waagerecht" : "Senkrecht", fl) + '</div>';
+    if (folgt) h += '<p class="klein" style="margin-left:4px">Danach kommt der Abstand senkrecht, genauso.</p>';
+    h += tvMeldungHtml() + hilfeLink(typ) + weiterKnopf();
+    return h;
+  }
+  function sTvPl() {
+    var tv = S.tv, fl = fehlerListe();
+    var h = nochmalHinweis() + tvKopf("Deine Wandplatte", "Miss die Platte und jedes Loch von der linken oberen Ecke der Platte.");
+    h += '<div class="karte" id="messkarte" style="padding:8px">' + Z.messbild("platte") + '</div>';
+    h += '<div class="karte">' + feldHtml("tv.pb", "Breite der Wandplatte", fl) + feldHtml("tv.ph", "Höhe der Wandplatte", fl);
+    tv.frei.forEach(function (q, i) {
+      h += '<div class="zeile"><div class="lab"><b>Loch ' + (i + 1) + '</b></div>' + (tv.frei.length > 1 ? '<button class="ikon rot" data-act="tv-frei-weg" data-v="' + i + '" aria-label="Loch ' + (i + 1) + ' entfernen" style="height:48px">' + ICON_MUELL + '</button>' : "") + '</div>';
+      h += feldHtml("tvfrei." + i + ".x", "von links", fl) + feldHtml("tvfrei." + i + ".y", "von oben", fl);
+    });
+    h += '<button class="plus" data-act="tv-frei-neu">' + ic("plus") + 'Loch hinzufügen</button></div>';
+    h += tvMeldungHtml() + hilfeLink("platte") + weiterKnopf();
+    return h;
+  }
+  function sTvGeraet() {
+    var fl = fehlerListe();
+    var h = nochmalHinweis() + tvKopf("Wie groß ist der Fernseher?", "Miss von Kante zu Kante.");
+    h += '<div class="karte" id="messkarte" style="padding:8px">' + Z.messbild("tv") + '</div>';
+    h += '<div class="karte">' + feldHtml("tv.b", "Breite", fl) + feldHtml("tv.h", "Höhe", fl) + '</div>';
+    h += tvMeldungHtml() + hilfeLink("tv") + weiterKnopf();
+    return h;
+  }
+  function sTvHalter() {
+    var tv = S.tv, fl = fehlerListe(), anders = tv.muster === "anders";
+    var h = nochmalHinweis() + tvKopf("Sitz der Halterung", "Halte die Halterung hinten an den Fernseher, so wie sie montiert wird, und miss von der unteren Kante des Fernsehers bis zum " + (anders ? "unteren Rand der Wandplatte." : "unteren Loch der Wandplatte."));
+    h += '<div class="karte" id="messkarte" style="padding:8px">' + Z.messbild("halter") + '</div>';
+    h += '<div class="karte">' + feldHtml("tv.pUnten", anders ? "Bis zum unteren Rand" : "Bis zum unteren Loch", fl) + '</div>';
+    h += '<p class="klein" style="margin-left:4px">Die Platte sitzt seitlich mittig am Fernseher.</p>';
+    h += '<button class="aufklapp" data-act="tv-mehr" aria-expanded="' + (S.mehr || tv.versatz) + '" style="margin-top:8px"><span>Mehr</span><i>' + ic(S.mehr || tv.versatz ? "minus" : "plus") + '</i></button>';
+    if (S.mehr || tv.versatz) {
+      h += '<div class="karte" style="margin-top:4px">' + segHtml("tv-versatz", [{ v: "mittig", t: "Platte mittig", on: !tv.versatz }, { v: "versatz", t: "Mit Abstand vom linken Rand", on: tv.versatz }]);
+      if (tv.versatz) h += feldHtml("tv.pRandL", "Abstand vom linken Rand des Fernsehers", fl);
+      h += '</div>';
+    }
+    h += tvMeldungHtml() + hilfeLink("halter") + weiterKnopf();
+    return h;
+  }
+  function sTvWo() {
+    var tv = S.tv, fl = fehlerListe(), moebel = tv.wo === "moebel";
+    var h = nochmalHinweis() + tvKopf("Wo an der Wand?");
+    h += segHtml("tv-wo", [{ v: "mittig", t: "Mittig", on: tv.wo === "mittig" }, { v: "moebel", t: "Über Möbel", on: moebel }, { v: "selbst", t: "Selbst", on: tv.wo === "selbst" }]);
+    var typ = tv.wo === "mittig" ? "wand-b" : "mitte";
+    h += '<div class="karte" id="messkarte" style="padding:8px">' + Z.messbild(typ) + '</div>';
+    h += '<div class="karte">';
+    if (tv.wo === "mittig") h += feldHtml("tv.wandB", "Wand breit", fl);
+    else h += feldHtml("tv.mitte", moebel ? "Mitte des Möbels von der linken Ecke" : "Mitte des Fernsehers von der linken Ecke", fl) + feldHtml("tv.wandB", "Wand breit (freiwillig)", fl);
+    h += '</div><p class="klein" style="margin-left:4px">' + (tv.wo === "mittig" ? "Von Ecke zu Ecke messen, auf Höhe des Fernsehers." : "Von der linken Ecke aus messen.") + '</p>';
+    // Steckdosen und Schalter, freiwillig, mit der Warnzone aus Fassung 3
+    h += '<div class="karte" id="dosen">';
+    if (!S.dosen.length) h += '<button class="aufklapp" data-act="dose-neu"><span>Steckdose in der Nähe?</span><i style="width:auto;color:var(--orange-text);font-size:17px;font-weight:600">Hinzufügen</i></button>';
+    else {
+      h += '<h2>Steckdosen und Schalter</h2>';
+      S.dosen.forEach(function (d, i) {
+        h += '<div class="zeile"><div class="lab"><b>Steckdose oder Schalter ' + (i + 1) + '</b></div><button class="ikon rot" data-act="dose-weg" data-v="' + i + '" aria-label="Steckdose ' + (i + 1) + ' entfernen" style="height:48px">' + ICON_MUELL + '</button></div>';
+        h += feldHtml("dose." + i + ".u", "Mitte von der linken Wandecke", fl) + feldHtml("dose." + i + ".v", "Mitte über dem Boden", fl);
+      });
+      if (S.dosen.length < BP.MAX_DOSEN) h += '<button class="plus" data-act="dose-neu">' + ic("plus") + 'Steckdose oder Schalter hinzufügen</button>';
+      h += feldHtml("zone", "Warnzone je Seite", fl) + '<p class="klein" id="zone-annahme">' + BP.TEXTE.zoneAnnahme + '</p>';
+    }
+    h += '</div>' + tvMeldungHtml() + hilfeLink(typ) + weiterKnopf();
+    return h;
+  }
+  function sTvHoch() {
+    var tv = S.tv, fl = fehlerListe();
+    var h = nochmalHinweis() + tvKopf("Wie hoch?");
+    h += '<div class="gruppe ohne-linie" id="hoch-schritte"><div class="zelle ohne"><span class="x">1. Setz dich auf dein Sofa.</span></div><div class="zelle ohne"><span class="x">2. Kleb ein Stück Krepp auf Augenhöhe an die Wand.</span></div><div class="zelle ohne"><span class="x">3. Miss vom Boden bis zum Krepp.</span></div></div>';
+    h += '<div class="karte" id="messkarte" style="padding:8px">' + Z.messbild("augen") + '</div>';
+    if (tv.hModus === "hoehe") h += '<div class="karte">' + feldHtml("tv.hWert", "Höhe vom Boden", fl) + '</div>';
+    else h += '<div class="karte">' + feldHtml("tv.auge", "Augenhöhe", fl) + '</div><p class="klein" style="margin-left:4px">Die Mitte vom Bild kommt dorthin. Lieber oberes Drittel? Unter „Mehr“.</p>';
+    h += '<button class="aufklapp" data-act="tv-mehr" aria-expanded="' + S.mehr + '" style="margin-top:8px"><span>Mehr</span><i>' + ic(S.mehr ? "minus" : "plus") + '</i></button>';
+    if (S.mehr) {
+      h += '<div class="karte" style="margin-top:4px">' + segHtml("tv-hmodus", [{ v: "mitte", t: "Bildmitte", on: tv.hModus === "auge" && tv.augeWo === "mitte" }, { v: "drittel", t: "Oberes Drittel", on: tv.hModus === "auge" && tv.augeWo === "drittel" }, { v: "hoehe", t: "Ich weiß die Höhe", on: tv.hModus === "hoehe" }]);
+      if (tv.hModus === "auge" && tv.augeWo === "drittel") h += '<p class="klein" id="auge-uneinig">' + BP.TEXTE.augeUneinig + '</p>';
+      if (tv.hModus === "hoehe") h += segHtml("tv-hkante", [{ v: "unten", t: "Untere Kante", on: tv.hKante === "unten" }, { v: "mitte", t: "Mitte", on: tv.hKante === "mitte" }, { v: "oben", t: "Obere Kante", on: tv.hKante === "oben" }]);
+      h += '</div>';
+    }
+    h += tvMeldungHtml() + hilfeLink("augen") + weiterKnopf();
+    return h;
+  }
+  var WAND_KLOPF = [["hohl", "welle", "orange", "Hohl", "Meist Gipskarton", "rigips"], ["fest", "block", "grau", "Fest", "Stein oder Beton", "beton"], ["unklar", "frage", "teal", "Weiß nicht", "", "unklar"]];
+  function tvWandHinweis(v) { return v === "unklar" ? "Klär erst, was für eine Wand das ist." : BP.wandartHinweis(v); }
+  function sTvWand() {
+    var h = tvKopf("Klopf an die Wand", "Wie klingt es?");
+    h += '<div class="gruppe" id="wand-liste">' + WAND_KLOPF.map(function (k) {
+      var an = S.wandart === k[5];
+      return '<button class="zelle' + (an ? " sel" : "") + '" data-act="tv-wandart" data-v="' + k[0] + '" aria-pressed="' + an + '"><span class="sym b-' + k[2] + '">' + ic(k[1]) + '</span><span class="x">' + k[3] + (k[4] ? '<small>' + k[4] + '</small>' : "") + '</span><span class="haken-r">' + ic("haken") + '</span></button>';
+    }).join("") + '</div>';
+    if (S.wandart) h += '<div class="tipp" id="wand-hinweis">' + esc(tvWandHinweis(S.wandart)) + '</div>';
+    h += '<button class="gross orange" data-act="tv-weiter" id="btn-weiter"' + (S.wandart ? "" : " disabled") + '>Weiter</button>';
+    if (!S.wandart) h += '<p class="sperrgrund">Klopf an die Wand und tippe, wie es klingt.</p>';
+    return h;
+  }
+  function tvWerte() {
+    var p = BP.platz(S.teil, BP.loese(S.teil, S.wunsch), S.wand), u = BP.umriss(S.teil, p);
+    return { links: u.uMin, rechts: u.uMax, unten: u.vMin, oben: u.vMax };
+  }
+  function sTvKrepp() {
+    var tv = S.tv, v = tvWerte(), habe = tv.platte === "habe";
+    var h = tvKopf("Erst die Krepp-Probe", "Kleb diese 4 Ecken an die Wand und setz dich hin.");
+    h += '<div class="karte wandkarte" id="kreppkarte">' + Z.kreppProbe({ links: v.links, rechts: v.rechts, unten: v.unten, oben: v.oben, wandB: S.wand.b, wandH: S.wand.h }) + '</div>';
+    h += '<div class="gruppe" id="krepp-werte">' +
+      '<div class="zelle ohne"><span class="x">Oben</span><span class="wert-r">' + fmt(v.oben) + ' cm vom Boden</span></div>' +
+      '<div class="zelle ohne"><span class="x">Unten</span><span class="wert-r">' + fmt(v.unten) + ' cm vom Boden</span></div>' +
+      '<div class="zelle ohne"><span class="x">Links</span><span class="wert-r">' + fmt(v.links) + ' cm von der linken Ecke</span></div>' +
+      '<div class="zelle ohne"><span class="x">Rechts</span><span class="wert-r">' + fmt(v.rechts) + ' cm von der linken Ecke</span></div></div>';
+    if (S.wand.b > 0) h += '<div class="gruppe">' + zelle("kamera", "blau", "Foto der Wand ansehen", "", 'data-act="foto"') + '</div>';
+    if (habe) h += '<div class="zwei-knoepfe"><button class="gross grau" data-act="tv-krepp-aendern" id="btn-aendern">Ändern</button><button class="gross orange" data-act="tv-krepp-passt" id="btn-passt">Passt</button></div>';
+    else h += '<div class="hinweis" id="ohne-platte">Ohne die Wandplatte der Halterung kann ich keine Bohrpunkte zeigen.</div><div class="zwei-knoepfe"><button class="gross grau" data-act="tv-krepp-aendern" id="btn-aendern">Ändern</button><button class="gross orange" data-act="tv-fertig" id="btn-fertig">Fertig</button></div>';
+    return h;
+  }
+  function lochName(er, l) {
+    if (er.loecher.length < 2) return null;
+    var us = er.loecher.map(function (x) { return x.u; }), vs = er.loecher.map(function (x) { return x.v; });
+    var minU = Math.min.apply(null, us), maxU = Math.max.apply(null, us), minV = Math.min.apply(null, vs), maxV = Math.max.apply(null, vs);
+    var hz = minU === maxU ? "" : (l.u === minU ? "links" : l.u === maxU ? "rechts" : ""), vt = minV === maxV ? "" : (l.v === maxV ? "oben" : l.v === minV ? "unten" : "");
+    return (vt && hz) ? vt + " " + hz : (vt || hz || null);
+  }
+  function sTvAnz() {
+    var er = ergebnis(); if (!er) return '<div class="hinweis rot">Der Plan passt nicht mehr. Geh zurück und prüfe die Maße.</div>';
+    var n = er.loecher.length, l = er.loecher[S.loch], gegen = l.uAnd !== null;
+    var nm = lochName(er, l);
+    var h = '<div class="titel-klein" id="anz-zaehler">Loch ' + (S.loch + 1) + ' von ' + n + '</div><h1>Loch ' + l.nr + (nm ? ' · ' + nm : "") + '</h1>';
+    if (S.loch > 0) h += '<div class="erledigt-chip" id="chip-fertig">' + ic("haken") + 'Loch ' + S.loch + ' angezeichnet</div>';
+    h += '<div class="karte wandkarte" id="wandkarte">' + Z.wandSkizze({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, W: 354, H: 190, modus: "bohren", ergebnis: er, aktiv: S.loch, erledigt: S.erledigt, dosen: S.dosen, zone: S.zone, absolut: true }) + '</div>';
+    var wn = BP.warnungen(er, S.dosen, S.zone, S.wand).filter(function (x) { return x.nr === l.nr; })[0];
+    if (wn) h += '<div class="hinweis rot" id="warnung">' + esc(wn.text) + '</div>';
+    h += '<div class="gruppe" id="anz-werte"><div class="zelle ohne"><span class="x">Von links</span><b class="zahl-r">' + fmt(l.u) + ' cm</b></div><div class="zelle ohne"><span class="x">Vom Boden</span><b class="zahl-r">' + fmt(l.v) + ' cm</b></div>' +
+      (gegen ? '<div class="zelle ohne" id="gegen"><span class="sym b-gruen">' + ic("lineal") + '</span><span class="x">Gegenmessen<small>Von rechts: ' + fmt(l.uAnd) + ' cm</small></span></div>' : "") + '</div>';
+    if (S.wand.b > 0 && S.loch === 0) h += '<div class="gruppe">' + zelle("kamera", "blau", "Foto der Wand ansehen", "", 'data-act="foto"') + '</div>';
+    if (gegen) h += '<p class="frage" id="stimmt" style="margin:16px 4px 0;font-weight:600">Stimmt das?</p><div class="zwei-knoepfe"><button class="gross grau" data-act="tv-nein" id="btn-nein">Nein</button><button class="gross orange" data-act="tv-ja" id="btn-ja">Ja' + '</button></div>';
+    else h += '<button class="gross orange" data-act="tv-ja" id="btn-angezeichnet">Angezeichnet</button>';
+    return h;
+  }
+  function sTvHaken() {
+    var alle = S.haken.every(Boolean), n = ergebnis().loecher.length;
+    var h = '<div class="grosshaken">' + ic("haken") + '</div><h1 style="text-align:center">' + (n === 1 ? "Das Loch ist angezeichnet" : "Alle " + n + " Löcher angezeichnet") + '</h1><p class="sub" style="text-align:center">Noch drei Haken, dann kannst du bohren.</p>';
+    h += '<div class="karte">' + HAKEN.map(function (t, i) { return '<button class="haken' + (S.haken[i] ? " on" : "") + '" data-act="haken" data-v="' + i + '" role="checkbox" aria-checked="' + !!S.haken[i] + '"><i>' + ic("haken") + '</i>' + t + '</button>'; }).join("") + '</div>';
+    h += '<button class="gross orange" data-act="tv-bohren" id="btn-weiter"' + (alle ? "" : " disabled") + '>Bohren</button>';
+    if (!alle) h += '<p class="sperrgrund">Erst alle drei Haken setzen.</p>';
+    return h;
+  }
+  // ---------- Gardine: zwei Maße, dann ein Kreuz für die Stangenmitte (Rechnung: BP.gardine) ----------
+  var GD_HAKEN = ["Kein Rollladenkasten dahinter", "Leitungen geprüft", "Fenster geht noch auf", "Links und rechts ist Platz"];
+  function gdHakenWeg() { S.gdHaken = [false, false, false, false]; }
+  function gdFrei() { return !!S.gd && BP.gardine(S.gd).ok && !!BP.gardineHoehe(S.gd) && S.gdHaken.every(Boolean); }
+  function gdFehler(sc) {
+    var e = {}, g = S.gd; if (!g) return e;
+    if (sc === "gd-fenster") tvMass(e, "gd.f", g.f);
+    else if (sc === "gd-stange") { if (g.habe) tvMass(e, "gd.l", g.l); tvMass(e, "gd.e", g.e); }
+    else if (sc === "gd-wand") { if (g.vorhang) { tvMass(e, "gd.vl", g.vl); tvMass(e, "gd.luft", g.luft, true); } else tvMass(e, "gd.dh", g.dh); }
+    return e;
+  }
+  function gdWeiter() {
+    S.fokus = null;
+    if (Object.keys(gdFehler(S.screen)).length || (S.screen === "gd-stange" && !BP.gardine(S.gd).ok)) { S.zeigeFehler = true; render(); return; }
+    if (S.screen === "gd-wand" && !gdFrei()) return;
+    gehe({ "gd-fenster": "gd-stange", "gd-stange": "gd-wand", "gd-wand": "gd-kreuz", "gd-kreuz": "gd-auf" }[S.screen]);
+  }
+  function gdKnopf(text, gesperrt) { return '<button class="gross orange" data-act="gd-weiter" id="btn-weiter"' + (gesperrt ? " disabled" : "") + '>' + text + '</button>'; }
+  function gdBild(art, o) { o.ruhig = !!S.fokus; return '<div class="karte bild" id="gd-bild">' + Z.gardinenBild(art, o) + '</div>'; }
+  function gdText(v) { return v === null ? "? cm" : fmt(v) + " cm"; }
+  function sGdFenster() {
+    return tvKopf("Wie breit ist das Fenster?", "Oben messen, mit Rahmen.") + gdBild("fenster", { wert: gdText(S.gd.f) }) +
+      '<div class="karte">' + feldHtml("gd.f", "Fenster", fehlerListe()) + '</div>' + gdKnopf("Weiter");
+  }
+  function sGdStange() {
+    var g = S.gd, fl = fehlerListe(), r = BP.gardine(g), auf = S.mehr || g.e !== BP.GD_E;
+    var h = tvKopf("Wie lang ist die Stange?", "Ohne die Kugeln am Ende.");
+    h += segHtml("gd-habe", [{ v: "ja", t: "Habe ich", on: g.habe }, { v: "nein", t: "Noch keine", on: !g.habe }]);
+    h += gdBild("stange", { wert: gdText(r.l) });
+    if (g.habe) h += '<div class="karte">' + feldHtml("gd.l", "Stange", fl) + '</div>';
+    else h += '<div class="gruppe" id="gd-kauf"><div class="zelle ohne"><span class="x">Kauf diese Länge</span><b class="zahl-r">' + gdText(r.l) + '</b></div></div><p class="klein" style="margin-left:4px">Fenster plus ' + fmt(BP.GD_KAUF) + ' cm, ohne die Kugeln gemessen.</p>';
+    h += '<button class="aufklapp" data-act="tv-mehr" aria-expanded="' + auf + '" style="margin-top:8px"><span>Mehr</span><i>' + ic(auf ? "minus" : "plus") + '</i></button>';
+    if (auf) h += '<div class="karte" style="margin-top:4px">' + feldHtml("gd.e", "Halter vom Stangenende", fl) + '</div><p class="klein" style="margin-left:4px">Steht in der Anleitung der Stange ein anderes Maß, nimm das.</p>';
+    if (S.zeigeFehler && r.kurz) h += '<p class="fehler links" id="gd-kurz" style="padding-top:10px">Die Stange ist zu kurz für dieses Fenster. Sie muss mindestens ' + fmt(r.mindest) + ' cm lang sein.</p>';
+    return h + gdKnopf("Weiter");
+  }
+  function sGdWand() {
+    var g = S.gd, fl = fehlerListe(), alle = S.gdHaken.every(Boolean), hh = BP.gardineHoehe(g);
+    var h = tvKopf("Schau dir die Wand an", "Erst danach zeigt die App, wo du bohrst.");
+    h += '<div class="karte gd-haken" id="gd-haken">' + GD_HAKEN.map(function (t, i) { return '<button class="haken' + (S.gdHaken[i] ? " on" : "") + '" data-act="gd-haken" data-v="' + i + '" role="checkbox" aria-checked="' + S.gdHaken[i] + '"><i>' + ic("haken") + '</i>' + t + '</button>'; }).join("") + '</div>';
+    h += '<div class="karte">';
+    if (g.vorhang) h += feldHtml("gd.vl", "Stangenmitte bis Unterkante", fl) + feldHtml("gd.luft", "Luft bis zum Boden", fl);
+    else h += feldHtml("gd.dh", "Höhe über dem Fenster", fl);
+    h += '<button class="schalter' + (g.vorhang ? " on" : "") + '" data-act="gd-vorhang" role="switch" aria-checked="' + g.vorhang + '" style="margin-top:4px;padding:0">Vorhang schon da<i></i></button></div>';
+    h += '<p class="klein" id="gd-hoehe" style="margin-left:4px">' + (g.vorhang ? "Häng den Vorhang an die Stange und miss von der Stangenmitte bis zu seiner Unterkante." + (hh ? " Die Stangenmitte kommt auf " + fmt(hh.wert) + " cm vom Boden." : "") : "Vorhang schon da? Dann rechnet die App die Höhe aus seiner Länge.") + '</p>';
+    h += gdKnopf("Alles geprüft", !alle);
+    if (!alle) h += '<p class="sperrgrund">Erst alle vier Haken setzen. Passt einer nicht, bohr hier nicht.</p>';
+    return h;
+  }
+  function gdGesperrt() { return '<div class="hinweis rot" id="gd-gesperrt">Geh zurück und prüfe zuerst Maße und Wand. Vorher zeige ich kein Kreuz.</div>'; }
+  function sGdKreuz() {
+    if (!gdFrei()) return gdGesperrt();
+    var r = BP.gardine(S.gd), hh = BP.gardineHoehe(S.gd), boden = hh.bezug === "boden";
+    var h = tvKopf("Mach das erste Kreuz", "Hier kommt die Mitte der Stange hin.") + gdBild("kreuz", { neben: r.neben, hoehe: hh.wert, bezug: hh.bezug });
+    if (boden) h += '<div class="tipp" id="gd-ueber">Das Kreuz muss über dem Fensterrahmen liegen. Sonst passt der Vorhang hier nicht.</div>';
+    h += '<div class="gruppe" id="gd-schritte">' + ["Halter ans Kreuz halten", "Seine Löcher durchzeichnen", "Bohren und anschrauben"].map(function (t, i) { return '<div class="zelle ohne mit-nr"><span class="nr">' + (i + 1) + '</span><span class="x">' + t + '</span></div>'; }).join("") + '</div>';
+    return h + gdKnopf("Halter sitzt");
+  }
+  function sGdAuf() {
+    if (!gdFrei()) return gdGesperrt();
+    var g = S.gd, r = BP.gardine(g);
+    var h = tvKopf("Leg die Stange auf", "Wasserwaage drauf, dann die anderen Kreuze.") + gdBild("auf", { f: g.f, l: r.l, e: g.e, mitte: r.mitte });
+    h += '<div class="gruppe" id="gd-werte"><div class="zelle ohne"><span class="x">Mitte, vom ersten Kreuz</span><b class="zahl-r">' + fmt(r.mitte) + ' cm</b></div><div class="zelle ohne"><span class="x">Rechts, vom ersten Kreuz</span><b class="zahl-r">' + fmt(r.rechts) + ' cm</b></div></div>';
+    h += '<p class="klein" style="margin-left:4px">Den Halter in der Mitte nur, wenn die Anleitung der Stange ihn verlangt.</p>';
+    return h + '<button class="gross orange" data-act="fertig-plan" id="btn-fertig">Fertig</button>';
+  }
+  var HILFE_TEXT = {
+    platte: "Das ist der Teil der Halterung, der an die Wand kommt.", "platte-h": "Von Mitte Loch zu Mitte Loch, waagerecht.", "platte-v": "Von Mitte Loch zu Mitte Loch, senkrecht.",
+    tv: "Breite und Höhe des Fernsehers, von Kante zu Kante.", halter: "Halte die Halterung hinten an den Fernseher, so wie sie montiert wird, und miss von der unteren Kante des Fernsehers bis zum unteren Loch der Wandplatte.",
+    "wand-b": "Von Ecke zu Ecke messen, auf Höhe des Fernsehers.", mitte: "Von der linken Ecke aus bis zur Mitte messen.", augen: "Setz dich auf dein Sofa. Kleb ein Stück Krepp auf Augenhöhe an die Wand. Miss vom Boden bis zum Krepp."
+  };
+  function hilfeBild(typ) {
+    var m = S.tv ? S.tv.muster : null;
+    if (typ === "tv") return Z.messbild("tv-b") + Z.messbild("tv-h");
+    return Z.messbild(typ, { muster: m });
+  }
+  function sFoto() {
+    var v = tvWerte(), f = S.foto, h = tvKopf("Nur zum Anschauen, kein Maß", "", "Foto der Wand");
+    if (!f) {
+      h += '<p class="sub">Wähle ein Foto der Wand oder nimm eins auf. Dann tippst du die beiden unteren Wandecken an, und der Fernseher erscheint als Umriss.</p>';
+      h += '<label class="gross orange" id="foto-knopf" style="cursor:pointer">' + ic("kamera") + 'Foto wählen oder aufnehmen<input type="file" accept="image/*" id="foto-datei" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></label>';
+    } else {
+      var Wv = 1000, Hv = Math.round(1000 * f.h / f.w), svg = "";
+      var P = S.fotoP.map(function (q) { return { x: q.x * Wv, y: q.y * Hv }; });
+      P.forEach(function (q) { svg += Z.kreuz(q.x, q.y, 14).replace('stroke-width="1.5"', 'stroke-width="5"').replace('stroke-width="1.5"', 'stroke-width="5"'); });
+      if (P.length >= 2) {
+        var a = P[0].x <= P[1].x ? P[0] : P[1], b = a === P[0] ? P[1] : P[0], sk = (b.x - a.x) / S.wand.b, yb = (a.y + b.y) / 2 - v.unten * sk;
+        var x1 = a.x + v.links * sk, bw = (v.rechts - v.links) * sk, bh = (v.oben - v.unten) * sk;
+        svg += '<rect class="foto-tv" x="' + x1.toFixed(1) + '" y="' + (yb - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="6" fill="rgba(255,149,0,.28)" stroke="#ff9500" stroke-width="6" stroke-dasharray="22 12"/>';
+      }
+      h += '<div id="fotobuehne" style="position:relative;margin-top:12px;border-radius:12px;overflow:hidden;touch-action:manipulation"><img id="fotoimg" alt="Foto der Wand" src="' + f.url + '" style="display:block;width:100%;height:auto"><svg id="fotosvg" viewBox="0 0 ' + Wv + ' ' + Hv + '" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + svg + '</svg></div>';
+      h += '<p class="sub" id="foto-satz">' + (P.length === 0 ? "Tippe auf die linke untere Wandecke." : P.length === 1 ? "Tippe auf die rechte untere Wandecke." : "Der Umriss ist nur eine Orientierung, kein Maß.") + '</p>';
+      if (P.length) h += '<button class="link" data-act="foto-neu-tippen" id="foto-neu">Ecken neu antippen</button>';
+      h += '<button class="link" data-act="foto-weg">Anderes Foto wählen</button>';
+    }
+    h += '<p class="klein" id="foto-hinweis" style="margin-top:12px">Das Foto wird nicht gespeichert und verlässt das iPhone nicht.</p>';
+    return h;
+  }
+
   // ---------- Zeichnen ----------
   function kopfHtml() {
-    var s = SCHRITT[S.screen] || 1, p = "";
-    for (var i = 1; i <= 6; i++) p += '<span class="p' + (i === s ? " jetzt" : (i < s ? " da" : "")) + '"></span>';
-    var zurueckOk = S.screen !== "teile";
-    return '<button class="zurueck" data-act="zurueck" aria-label="Zurück"' + (zurueckOk ? "" : " hidden") + '><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="punkte" aria-label="Schritt ' + s + ' von 6">' + p + '</div><div class="schritt">' + s + '/6</div>';
+    var s = SCHRITT[S.screen] || 1, p = "", flow = S.screen !== "start" && S.screen !== "brauchst" && S.screen !== "mehr";
+    var gd = S.screen.indexOf("gd-") === 0, von = gd ? 5 : 6, zText = (gd && { "gd-stange": "Fenster", "gd-wand": "Stange", "gd-kreuz": "Wand", "gd-auf": "Kreuz 1" }[S.screen]) || "Zurück";
+    for (var i = 1; i <= von; i++) p += '<span class="p' + (i === s ? " jetzt" : (i < s ? " da" : "")) + '"></span>';
+    var zurueckOk = S.screen !== "start";
+    var teil = ["tv-krepp", "tv-anz", "kontrolle"].indexOf(S.screen) >= 0 && S.teil && ergebnis();
+    var mitte = !flow ? "" : (S.screen === "tv-anz" || S.screen === "tv-haken" ? "Anzeichnen" : s + " von " + von);
+    return '<button class="zurueck" data-act="zurueck" aria-label="' + (zText === "Zurück" ? zText : "Zurück zu " + zText) + '"' + (zurueckOk ? "" : " hidden") + '>' + ic("zurueck") + zText + '</button><div class="schritt" id="schritt-text">' + mitte + '</div>' +
+      (teil ? '<button class="teilen" data-act="teilen" id="teilen" aria-label="Plan als Bild teilen">' + ic("teilen") + '</button>' : '<span></span>') +
+      (flow ? '<div class="punkte" aria-label="Schritt ' + s + ' von ' + von + '">' + p + '</div>' : '');
   }
   function tastenHtml() {
     if (!S.fokus) return "";
     var k = ["1", "2", "3", "del", "4", "5", "6", "fertig", "7", "8", "9", ",", "0"];
     var t = '<div class="kz"><span>' + esc(feldName(S.fokus)) + '</span><span><b id="tasten-wert">' + esc(S.buf === "" ? "–" : S.buf) + '</b> cm</span></div><div class="raster">';
-    t += '<button class="t" data-k="1">1</button><button class="t" data-k="2">2</button><button class="t" data-k="3">3</button><button class="t loesch" data-k="del" aria-label="Löschen">⌫</button>';
+    t += '<button class="t" data-k="1">1</button><button class="t" data-k="2">2</button><button class="t" data-k="3">3</button><button class="t loesch" data-k="del" aria-label="Löschen"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8L2 10z"/><path d="M12 7l6 6M18 7l-6 6"/></svg></button>';
     t += '<button class="t" data-k="4">4</button><button class="t" data-k="5">5</button><button class="t" data-k="6">6</button><button class="t fertig" data-act="fertig">Fertig</button>';
     t += '<button class="t" data-k="7">7</button><button class="t" data-k="8">8</button><button class="t" data-k="9">9</button>';
     t += '<button class="t" data-k=",">,</button><button class="t null" data-k="0">0</button></div>';
@@ -1780,9 +2741,12 @@ var Z = (function () {
   function render(nachOben) {
     if (!inhalt) aufbau();
     var y = window.pageYOffset;
+    kopf.className = S.screen === "start" || S.screen === "brauchst" || S.screen === "mehr" ? "ohne-band" : "";
     kopf.innerHTML = kopfHtml();
-    var fn = { teile: sTeile, bestliste: sBestListe, befest: sBefest, teil: sTeil, "reihe-basis": sReiheBasis, reihe: sReihe, wunsch: sWunsch, kunde: sKunde, absichern: sAbsichern, bohren: sBohren, kontrolle: sKontrolle }[S.screen];
+    var fn = { start: sStart, brauchst: sBrauchst, mehr: sMehr, "tv-platte": sTvPlatte, "tv-dx": function () { return sTvAbstand("h"); }, "tv-dy": function () { return sTvAbstand("v"); }, "tv-pl": sTvPl, "tv-geraet": sTvGeraet, "tv-halter": sTvHalter, "tv-wo": sTvWo, "tv-hoch": sTvHoch, "tv-wand": sTvWand, "tv-krepp": sTvKrepp, "tv-anz": sTvAnz, "tv-haken": sTvHaken, "gd-fenster": sGdFenster, "gd-stange": sGdStange, "gd-wand": sGdWand, "gd-kreuz": sGdKreuz, "gd-auf": sGdAuf, foto: sFoto, teile: sTeile, bestliste: sBestListe, befest: sBefest, teil: sTeil, "reihe-basis": sReiheBasis, reihe: sReihe, wunsch: sWunsch, kunde: sKunde, absichern: sAbsichern, bohren: sBohren, kontrolle: sKontrolle }[S.screen];
+    inhalt.className = "";
     inhalt.innerHTML = fn();
+    if (nachOben) { void inhalt.offsetWidth; inhalt.className = S.dir === "zurueck" ? "zurueck" : "vor"; }
     tasten.innerHTML = tastenHtml();
     tasten.className = S.fokus ? "offen" : "";
     inhalt.style.paddingBottom = S.fokus ? (tasten.offsetHeight + 28) + "px" : "";
@@ -1791,10 +2755,20 @@ var Z = (function () {
     if (S.fokus) sichtbarMachen();
   }
   function renderBlatt() {
+    if (S.planBildUrl) {
+      blatt.className = "offen";
+      blatt.innerHTML = '<div class="box" id="bildblatt"><h3>Plan als Bild</h3><p>Halte das Bild gedrückt, um es zu sichern oder zu teilen.</p><img class="planbild" alt="Plan mit den Bohrpunkten" src="' + S.planBildUrl + '"><button class="gross grau" data-act="hilfe-zu" id="blatt-zu">Schließen</button></div>';
+      return;
+    }
+    if (S.hilfe) {
+      blatt.className = "offen";
+      blatt.innerHTML = '<div class="box" id="hilfeblatt"><h3>Wo finde ich das Maß?</h3><div class="karte" style="padding:8px">' + hilfeBild(S.hilfe) + '</div><p>' + esc(HILFE_TEXT[S.hilfe] || "") + '</p><p><b>Ohne dieses Maß zeige ich keine Bohrpunkte.</b></p><button class="gross grau" data-act="hilfe-zu" id="blatt-zu">Verstanden</button></div>';
+      return;
+    }
     if (!S.loeschen) { blatt.className = ""; blatt.innerHTML = ""; return; }
     var t = S.teile.filter(function (x) { return x.id === S.loeschen; })[0];
     blatt.className = "offen";
-    blatt.innerHTML = '<div class="box"><h3>Teil „' + esc(t ? t.name : "") + '“ löschen?</h3><p>Das Teil wird aus „Meine Teile“ entfernt. Das lässt sich nicht rückgängig machen.</p><button class="gross grau" data-act="loeschen-nein">Abbrechen</button><button class="gross orange" style="background:#ff453a;color:#fff" data-act="loeschen-ja">Löschen</button></div>';
+    blatt.innerHTML = '<div class="box"><h3>Teil „' + esc(t ? t.name : "") + '“ löschen?</h3><p>Das Teil wird aus „Meine Teile“ entfernt. Das lässt sich nicht rückgängig machen.</p><button class="gross grau" data-act="loeschen-nein">Abbrechen</button><button class="gross rot" data-act="loeschen-ja">Löschen</button></div>';
   }
   function sichtbarMachen() {
     var f = inhalt.querySelector(".feld.aktiv"); if (!f) return;
@@ -1823,6 +2797,7 @@ var Z = (function () {
     else if (S.frisch) { S.buf = BP.taste("", k); S.frisch = false; }
     else S.buf = BP.taste(S.buf, k);
     feldSet(S.fokus, BP.parse(S.buf));
+    if (S.fokus === "gd.f" || S.fokus === "gd.l" || S.fokus === "gd.e") gdHakenWeg();   // andere Maße: die Wand neu ansehen
     nachAenderung();
     render();
   }
@@ -1838,7 +2813,7 @@ var Z = (function () {
     if (i >= 0) S.teile[i] = t; else S.teile.push(t);
     S.neu = false; speichereTeile();
     if (S.fuerReihe) { S.fuerReihe = false; S.teil = BP.neueReihe(t); S.neu = true; gehe("reihe"); return; }
-    if (S.wunschFuer !== t.id) { S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id; }
+    if (S.wunschFuer !== t.id) { S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; neuerWandKram(); S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id; }
     gehe("wunsch");
   }
   function reiheWeiter() {
@@ -1849,7 +2824,7 @@ var Z = (function () {
     var i = -1; S.teile.forEach(function (x, j) { if (x.id === t.id) i = j; });
     if (i >= 0) S.teile[i] = t; else S.teile.push(t);
     S.neu = false; speichereTeile();
-    if (S.wunschFuer !== t.id) { S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id; }
+    if (S.wunschFuer !== t.id) { S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; neuerWandKram(); S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id; }
     gehe("wunsch");
   }
   function wunschWeiter() {
@@ -1861,17 +2836,49 @@ var Z = (function () {
   }
   function ladeTeil(id, zumFormular) {
     var t = S.teile.filter(function (x) { return x.id === id; })[0]; if (!t) return;
-    S.teil = clone(t); S.neu = false;
+    S.teil = clone(t); S.neu = false; S.tv = null;
     if (zumFormular) { S.hist = ["teile"]; S.screen = t.art === "reihe" ? "reihe" : "teil"; S.fokus = null; S.zeigeFehler = false; window.bpSpuelen(); render(true); return; }
-    S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id;
+    S.wunsch = BP.neuerWunsch(); S.wand = BP.neueWand(); S.zeigeWB = false; S.zeigeWH = false; neuerWandKram(); S.ausrichten = "wasserwaage"; S.deckeL = null; S.deckeR = null; S.wunschFuer = t.id;
     S.hist = ["teile"]; S.screen = "wunsch"; S.fokus = null; S.zeigeFehler = false; render(true); speicherePlan(true);
   }
   function planWeiter() {
     var p = S.plan; if (!p) return;
-    S.teil = clone(p.teil); S.wunsch = clone(p.wunsch); S.wand = clone(p.wand); S.ausrichten = p.ausrichten; S.deckeL = p.deckeL; S.deckeR = p.deckeR;
+    if (p.gd) { // die vier Haken zur Wand werden nie gespeichert, sie müssen neu gesetzt werden
+      S.gd = clone(p.gd); S.tv = null; S.teil = null; gdHakenWeg();
+      S.hist = ["start", "gd-fenster", "gd-stange"]; S.screen = "gd-wand"; S.fokus = null; S.zeigeFehler = false; S.mehr = false; S.dir = "vor"; render(true);
+      return;
+    }
+    S.gd = null;
+    S.teil = clone(p.teil); S.wunsch = clone(p.wunsch); S.wand = clone(p.wand); S.ausrichten = p.ausrichten; S.deckeL = p.deckeL; S.deckeR = p.deckeR; S.tv = p.tv ? clone(p.tv) : null;
+    S.dosen = clone(p.dosen); S.zone = p.zone; S.wandart = p.wandart; S.schwenk = p.schwenk; S.zeigeDosen = S.dosen.length > 0;
     S.zeigeWB = S.wand.b !== null; S.zeigeWH = S.wand.h !== null; S.neu = false; S.wunschFuer = S.teil.id;
-    S.hist = ["teile"]; S.screen = "wunsch"; S.fokus = null; S.zeigeFehler = false; render(true);
+    S.hist = ["start"]; S.screen = S.tv ? "tv-krepp" : "wunsch"; S.fokus = null; S.zeigeFehler = false; S.dir = "vor"; S.erledigt = []; S.loch = 0; S.haken = [false, false, false]; render(true);
+    if (S.tv) speicherePlan(true);
   }
+
+  // ---------- Plan als Bild teilen, Foto ----------
+  function bildZeigen(src) { S.planBildUrl = src; renderBlatt(); }
+  function teilen() {
+    var er = S.teil ? ergebnis() : null; if (!er) return;
+    var svg = Z.planBild({ teil: S.teil, wunsch: S.wunsch, wand: S.wand, ergebnis: er, dosen: S.dosen, zone: S.zone });
+    var url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = document.createElement("canvas"); c.width = img.width * 2; c.height = img.height * 2;
+        var g = c.getContext("2d"); g.fillStyle = "#f2f2f7"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (blob) {
+          if (!blob) { bildZeigen(url); return; }
+          var f = null; try { f = new File([blob], "Bohrplan.png", { type: "image/png" }); } catch (e) { f = null; }
+          if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) navigator.share({ files: [f], title: "Bohrplan" }).catch(function () { /* abgebrochen */ });
+          else bildZeigen(URL.createObjectURL(blob));
+        }, "image/png");
+      } catch (e) { bildZeigen(url); }
+    };
+    img.onerror = function () { bildZeigen(url); };
+    img.src = url;
+  }
+  function fotoZurueck() { if (S.foto) { try { URL.revokeObjectURL(S.foto.url); } catch (e) { /* nichts */ } } S.foto = null; S.fotoP = []; }
 
   document.addEventListener("click", function (ev) {
     var tk = ev.target.closest && ev.target.closest("[data-k]");
@@ -1884,18 +2891,64 @@ var Z = (function () {
       case "zurueck": zurueck(); break;
       case "feld": feldOeffnen(el.getAttribute("data-feld")); break;
       case "fertig": S.fokus = null; S.buf = ""; render(); break;
-      case "neu": S.hist = []; gehe("befest"); break;
+      case "neu": S.tv = null; S.alltag = null; S.hist = []; gehe("befest"); break;
       case "lade": ladeTeil(id, false); break;
       case "aendern": ladeTeil(id, true); break;
       case "loeschen": S.loeschen = id; renderBlatt(); break;
       case "loeschen-nein": S.loeschen = null; renderBlatt(); break;
       case "loeschen-ja": S.teile = S.teile.filter(function (x) { return x.id !== S.loeschen; }); S.loeschen = null; speichereTeile(); render(); break;
       case "plan-weiter": planWeiter(); break;
+      case "start-tv": tvNeuStart(); gehe("tv-platte"); S.hist = ["start"]; break;
+      case "start-art": S.tv = null; S.alltag = v; S.teil = BP.neuesTeil(v); S.neu = true; S.hist = []; S.screen = "start"; gehe("teil"); break;
+      case "start-anders": S.tv = null; S.alltag = null; S.hist = []; S.screen = "start"; gehe("teile"); break;
+      case "start-gd": S.tv = null; S.alltag = null; S.teil = null; S.wunschFuer = null; S.gd = BP.neueGardine(); gdHakenWeg(); S.hist = []; S.screen = "start"; gehe("gd-fenster"); break;
+      case "gd-habe": S.gd.habe = v !== "nein"; S.fokus = null; S.zeigeFehler = false; gdHakenWeg(); render(); break;
+      case "gd-haken": S.gdHaken[+v] = !S.gdHaken[+v]; S.fokus = null; render(); break;
+      case "gd-vorhang": S.gd.vorhang = !S.gd.vorhang; S.fokus = null; S.zeigeFehler = false; nachAenderung(); render(); break;
+      case "gd-weiter": gdWeiter(); break;
+      case "brauchst": gehe("brauchst"); break;
+      case "mehr": gehe("mehr"); break;
+      case "mehr-teile": S.tv = null; S.alltag = null; gehe("teile"); break;
+      case "mehr-neu": S.tv = null; S.alltag = null; S.hist = ["start"]; S.screen = "mehr"; gehe("befest"); break;
+      case "tv-platte": S.tv.platte = v === "nicht" ? "nicht" : "habe"; S.fokus = null; render(); break;
+      case "tv-muster": S.tv.muster = TV_MUSTER.indexOf(v) >= 0 ? v : null; S.fokus = null; render(); break;
+      case "tv-weiter": tvWeiter(); break;
+      case "tv-mehr": S.mehr = !S.mehr; S.fokus = null; render(); break;
+      case "tv-versatz": S.tv.versatz = v === "versatz"; S.fokus = null; render(); break;
+      case "tv-wo": S.tv.wo = ["mittig", "moebel", "selbst"].indexOf(v) >= 0 ? v : "mittig"; S.fokus = null; render(); break;
+      case "tv-hmodus": if (v === "hoehe") S.tv.hModus = "hoehe"; else { S.tv.hModus = "auge"; S.tv.augeWo = v === "drittel" ? "drittel" : "mitte"; } S.fokus = null; render(); break;
+      case "tv-hkante": S.tv.hKante = ["unten", "mitte", "oben"].indexOf(v) >= 0 ? v : "unten"; render(); break;
+      case "tv-frei-neu": if (S.tv.frei.length < 20) S.tv.frei.push({ x: null, y: null }); render(); break;
+      case "tv-frei-weg": S.tv.frei.splice(+v, 1); if (!S.tv.frei.length) S.tv.frei.push({ x: null, y: null }); S.fokus = null; render(); break;
+      case "tv-wandart": { var wa = { hohl: "rigips", fest: "beton", unklar: "unklar" }[v]; S.wandart = S.wandart === wa ? null : (wa || null); render(); break; }
+      case "tv-krepp-aendern": gehe("tv-wo"); break;
+      case "tv-krepp-passt": S.erledigt = []; S.loch = 0; gehe("tv-anz"); break;
+      case "tv-fertig": loschePlan(); S.teil = null; S.tv = null; S.wunschFuer = null; S.hist = []; S.screen = "start"; S.dir = "zurueck"; render(true); break;
+      case "tv-ja":
+        S.erledigt[S.loch] = true;
+        if (S.loch + 1 < ergebnis().loecher.length) { S.loch++; S.dir = "vor"; render(true); } else { S.haken = [false, false, false]; gehe("tv-haken"); }
+        break;
+      case "tv-nein": S.erledigt = []; S.loch = 0; S.hist = ["start"]; S.screen = "tv-platte"; gehe(tvErsteMessung()); S.nochmal = true; render(true); break;
+      case "tv-bohren": if (S.haken.every(Boolean)) gehe("kontrolle"); break;
+      case "hilfe": S.hilfe = v; renderBlatt(); break;
+      case "hilfe-zu": S.hilfe = null; S.planBildUrl = null; renderBlatt(); break;
+      case "teilen": teilen(); break;
+      case "foto": S.hist.push(S.screen); S.screen = "foto"; S.dir = "vor"; S.fokus = null; render(true); break;
+      case "foto-neu-tippen": S.fotoP = []; render(); break;
+      case "foto-weg": fotoZurueck(); render(); break;
       case "art":
         if (v === "reihe") { S.fuerReihe = false; S.teil = null; gehe("reihe-basis"); break; }
         S.teil = BP.neuesTeil(v); S.neu = true; gehe("teil"); break;
       case "aufh-muster": t.muster = v; S.fokus = null; render(); break;
       case "variante": t.variante = v; S.fokus = null; render(); break;
+      case "plattevon": t.pVon = v === "unten" ? "unten" : "oben"; S.fokus = null; render(); break;
+      case "hart": w.hArt = v === "auge" ? "auge" : "hoehe"; S.fokus = null; nachAenderung(); render(); break;
+      case "augewo": w.augeWo = v === "drittel" ? "drittel" : "mitte"; nachAenderung(); render(); break;
+      case "dosen-auf": S.zeigeDosen = !(S.zeigeDosen || S.dosen.length > 0); S.fokus = null; render(); break;
+      case "dose-neu": if (S.dosen.length < BP.MAX_DOSEN) { S.dosen.push({ u: null, v: null }); S.zeigeDosen = true; nachAenderung(); feldOeffnen("dose." + (S.dosen.length - 1) + ".u"); } break;
+      case "dose-weg": S.dosen.splice(+v, 1); S.fokus = null; nachAenderung(); render(); break;
+      case "wandart": S.wandart = S.wandart === v ? null : BP.sauberWandart(v); nachAenderung(); render(); break;
+      case "schwenk": S.schwenk = !S.schwenk; nachAenderung(); render(); break;
       case "plattelage": t.pMittig = v === "mittig"; S.fokus = null; render(); break;
       case "loch-anz": t.lochAnz = Math.min(BP.MAX_KONSOLENLOECHER, Math.max(1, t.lochAnz + (+v))); S.fokus = null; render(); break;
       case "reihe-anzahl": t.anzahl = Math.min(BP.MAX_REIHE, Math.max(2, t.anzahl + (+v))); S.fokus = null; render(); break;
@@ -1935,7 +2988,7 @@ var Z = (function () {
         S.erledigt[S.loch] = true;
         if (S.loch + 1 < ergebnis().loecher.length) { S.loch++; render(true); } else { S.screen = "kontrolle"; render(true); }
         break;
-      case "fertig-plan": loschePlan(); S.teil = null; S.wunschFuer = null; S.hist = []; S.screen = "teile"; S.erledigt = []; S.loch = 0; render(true); break;
+      case "fertig-plan": loschePlan(); S.teil = null; S.tv = null; S.gd = null; S.wunschFuer = null; S.hist = []; S.screen = "start"; S.erledigt = []; S.loch = 0; S.dir = "zurueck"; render(true); break;
     }
   }, false);
 
@@ -1949,6 +3002,20 @@ var Z = (function () {
       var el = ev.target; setTimeout(function () { try { el.scrollIntoView({ block: "center" }); } catch (e) { /* nichts */ } }, 250);
     }
   });
+  document.addEventListener("change", function (ev) {
+    if (!(ev.target && ev.target.id === "foto-datei")) return;
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function () { fotoZurueck(); S.foto = { url: u, w: im.naturalWidth || 1, h: im.naturalHeight || 1 }; S.fotoP = []; if (S.screen === "foto") render(); };
+    im.onerror = function () { try { URL.revokeObjectURL(u); } catch (e) { /* nichts */ } };
+    im.src = u;
+  });
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest("#fotobuehne"); if (!b || S.screen !== "foto" || !S.foto || S.fotoP.length >= 2) return;
+    var r = b.getBoundingClientRect(); if (!r.width || !r.height) return;
+    S.fotoP.push({ x: Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height)) });
+    render();
+  }, false);
   document.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target && (ev.target.id === "f-name" || ev.target.id === "f-notiz")) ev.target.blur(); });
 
   // ---------- Start ----------

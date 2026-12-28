@@ -1,7 +1,7 @@
 // Bohrplan: Offline-Hülle. Beim ersten Öffnen werden alle Dateien der App abgelegt, danach kommen sie ohne Netz.
 // Der Cache-Name enthält einen Fingerabdruck der App (wird beim Bauen eingesetzt): neue Fassung = neuer Cache, der alte wird gelöscht.
 // Es gibt keinen Netzaufruf außer auf die eigenen Dateien dieses Ordners.
-var CACHE = "bohrplan-f2-45b1deafcf";
+var CACHE = "bohrplan-f4-0046879b85";
 var DATEIEN = ["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 
 // Alle Dateien der App holen und ablegen (beim Installieren und wenn der Cache geleert wurde).
